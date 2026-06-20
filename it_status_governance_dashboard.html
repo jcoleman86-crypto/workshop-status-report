@@ -1,0 +1,2689 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SSHCO IT Governance, M365 & Canva Hub</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@300;400;500;700&family=Google+Sans+Flex:wght@300;400;500;700&family=Google+Sans+Code:wght@300;400;500;700&family=Google+Code:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6.16"></script>
+    
+    <!-- Client-Side Document & Sheet Exporters -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #0b57d0;
+            --on-primary: #fff;
+            --primary-container: #d3e3fd;
+            --on-primary-container: #041e49;
+            --secondary: #00639b;
+            --on-secondary: #fff;
+            --secondary-container: #c2e7ff;
+            --tertiary: #146c2e;
+            --on-tertiary: #fff;
+            --tertiary-container: #c4eed0;
+            --on-tertiary-container: #0f5223;
+            --surface: #fff;
+            --surface-container: #f0f4f9;
+            --surface-container-high: #e9ebf0;
+            --surface-container-lowest: var(--surface);
+            --surface-container-low: var(--surface-container);
+            --surface-container-highest: #dee1e3;
+            --on-surface-default: #1b1c1d;
+            --on-surface-de-emphasis: #444746;
+            --on-surface-primary: #0b57d0;
+            --on-primary-hover: #fff;
+            --primary-hover: #0a45b4;
+            --highlight: #d3e3fd;
+            --outline: #747775;
+            --outline-variant: #c4c7c5;
+            --stroke-default: #dcdfe5;
+            --stroke-emphasis: #80858c;
+            --error: #b3261e;
+            --on-error: #fff;
+            --success: #146c2e;
+            --on-success: #fff;
+            --warning: #f9ab00;
+            --on-warning: #fff;
+            --positive: #146c2e;
+            --positive-surface: #c4eed0;
+            --negative: #b3261e;
+            --negative-surface: #ffcdd2;
+            --chart-1: #1558d6;
+            --chart-2: #046e00;
+            --chart-3: #eaa937;
+            --chart-4: #c0151d;
+            --chart-5: #681da8;
+            --chart-6: #d85900;
+            --glass-surface: hsla(0,0%,100%,.65);
+            --ff-sans: "Google Sans", "Roboto", sans-serif;
+            --ff-mono: "Google Code", "SF Mono", "Roboto Mono", monospace;
+            --radius-s: 8px;
+            --radius-m: 12px;
+            --radius-l: 16px;
+            --radius-xl: 28px;
+            --radius-full: 999px;
+            --space-s: 0.5rem;
+            --space-m: 0.75rem;
+            --space-l: 1rem;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --primary: #a8c7fa;
+                --on-primary: #062e6f;
+                --primary-container: #1f3760;
+                --on-primary-container: #d3e3fd;
+                --secondary: #7fcfff;
+                --on-secondary: #035;
+                --secondary-container: #004a77;
+                --tertiary: #6dd58c;
+                --on-tertiary: #0a3818;
+                --tertiary-container: #0f5223;
+                --on-tertiary-container: #c4eed0;
+                --surface: #101218;
+                --surface-container: #282a2c;
+                --surface-container-high: #2a2b36;
+                --surface-container-lowest: var(--surface);
+                --surface-container-low: var(--surface-container);
+                --surface-container-highest: #3a3f50;
+                --on-surface-default: #fff;
+                --on-surface-de-emphasis: #c4c7c5;
+                --on-surface-primary: #a8c7fa;
+                --on-primary-hover: #fff;
+                --primary-hover: #75abfb;
+                --highlight: #223a94;
+                --outline: #9a9b9c;
+                --outline-variant: #4a5050;
+                --stroke-default: #2d2f38;
+                --stroke-emphasis: #adafb8;
+                --error: #f2b8b5;
+                --on-error: #601410;
+                --success: #6dd58c;
+                --on-success: #0a3818;
+                --warning: #fcbd00;
+                --on-warning: #3f2f00;
+                --positive: #6dd58c;
+                --positive-surface: #1f3025;
+                --negative: #f2b8b5;
+                --negative-surface: #381a21;
+                --chart-1: #5292f9;
+                --chart-2: #90e58c;
+                --chart-3: #f5b84f;
+                --chart-4: #ff878f;
+                --chart-5: #a56eff;
+                --chart-6: #ffb787;
+                --glass-surface: rgba(30,35,45,.65);
+            }
+        }
+
+        body, html {
+            height: 100%;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            font-family: var(--ff-sans);
+            font-size: 14px;
+            background: var(--surface-container-low);
+            color: var(--on-surface-default);
+        }
+
+        .app-layout {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: var(--surface);
+        }
+
+        .viz-scroll-stack {
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            height: 100%;
+            padding: 16px;
+            gap: 16px;
+        }
+
+        .custom-card {
+            background: var(--surface-container-lowest);
+            border: 1px solid var(--stroke-default);
+            border-radius: var(--radius-m);
+            padding: 16px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            position: relative;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+        }
+
+        /* Tabs styling */
+        .tab-bar {
+            display: flex;
+            gap: 4px;
+            background: var(--surface-container);
+            padding: 4px;
+            border-radius: var(--radius-s);
+            margin-bottom: 12px;
+            width: fit-content;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            padding: 6px 16px;
+            border-radius: var(--radius-s);
+            color: var(--on-surface-de-emphasis);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: var(--surface-container-lowest);
+            color: var(--primary);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        /* Detail Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.45);
+            backdrop-filter: blur(4px);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            border-radius: var(--radius-l);
+            width: 90%;
+            max-width: 700px;
+            max-height: 85%;
+            overflow-y: auto;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+            border: 1px solid var(--stroke-default);
+            transform: scale(0.9);
+            transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal-overlay.open .modal-content {
+            transform: scale(1);
+        }
+
+        .field-editable {
+            border: 1px dashed var(--primary);
+            background: var(--primary-container);
+            color: var(--on-primary-container);
+        }
+
+        .field-readonly {
+            border: 1px solid var(--stroke-default);
+            background: var(--surface-container);
+            opacity: 0.8;
+            cursor: not-allowed;
+        }
+
+        .toast-banner {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--negative-surface);
+            color: var(--negative);
+            border: 1px solid var(--error);
+            padding: 12px 20px;
+            border-radius: var(--radius-m);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 1000;
+            transform: translateY(150%);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .toast-banner.show {
+            transform: translateY(0);
+        }
+
+        .custom-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: var(--radius-full);
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-project { background: #e8f0fe; color: #1a73e8; }
+        .badge-task { background: #fef7e0; color: #b06000; }
+        .badge-ticket { background: #fce8e6; color: #c5221f; }
+        .badge-m365 { background: #e3f2fd; color: #0d47a1; border: 1px solid #90caf9; }
+
+        /* SharePoint and Loop custom elements */
+        .sync-progress-bar {
+            height: 6px;
+            background: var(--surface-container-high);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+            margin-top: 8px;
+            display: none;
+        }
+        .sync-progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #0078d4, #106ebe);
+            transition: width 0.4s ease;
+        }
+
+        .loop-sandbox {
+            border: 1px solid #0078d4;
+            border-radius: var(--radius-m);
+            padding: 12px;
+            background: linear-gradient(180deg, #f3f9ff, #ffffff);
+            font-family: var(--ff-sans);
+            position: relative;
+        }
+
+        .author-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 14px;
+            background: #d83b01;
+            margin-left: 2px;
+            animation: blink 1s infinite;
+            vertical-align: middle;
+            position: relative;
+        }
+        .author-cursor::after {
+            content: attr(data-author);
+            position: absolute;
+            top: -18px;
+            left: 0;
+            background: #d83b01;
+            color: #fff;
+            font-size: 9px;
+            padding: 1px 4px;
+            border-radius: 3px;
+            white-space: nowrap;
+            font-weight: bold;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        .sp-file-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px;
+            border-bottom: 1px solid var(--stroke-default);
+            font-size: 12px;
+        }
+        .sp-file-row:hover {
+            background-color: var(--surface-container-low);
+        }
+
+        /* Action button modifiers */
+        .export-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: var(--radius-s);
+            cursor: pointer;
+            border: 1px solid var(--outline-variant);
+            background: var(--surface);
+            color: var(--on-surface-default);
+            transition: all 0.15s;
+        }
+        .export-btn:hover {
+            background: var(--surface-container-high);
+        }
+        .export-excel {
+            border-color: #107c41;
+            color: #107c41;
+        }
+        .export-excel:hover {
+            background: #e1f5fe;
+        }
+        .export-pdf {
+            border-color: #b3261e;
+            color: #b3261e;
+        }
+        .export-pdf:hover {
+            background: #fce8e6;
+        }
+
+        /* Dynamic Presentation Workspace Styling */
+        .sub-tab-bar {
+            display: flex;
+            gap: 6px;
+            border-bottom: 1px solid var(--stroke-default);
+            margin-bottom: 16px;
+            padding-bottom: 4px;
+        }
+        .sub-tab-btn {
+            background: transparent;
+            border: none;
+            padding: 6px 12px;
+            font-weight: 500;
+            color: var(--on-surface-de-emphasis);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            font-size: 13px;
+            transition: all 0.15s;
+        }
+        .sub-tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Slideshow preview container */
+        .slideshow-screen {
+            aspect-ratio: 16 / 9;
+            background: #002050;
+            color: #fff;
+            border-radius: var(--radius-m);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 32px;
+            transition: all 0.3s ease;
+        }
+
+        .sway-frame-container {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid var(--stroke-default);
+            border-radius: var(--radius-m);
+            background: var(--surface-container-low);
+            padding: 16px;
+        }
+
+        /* Canva custom canvas poster frame */
+        .canva-poster {
+            width: 100%;
+            max-width: 320px;
+            aspect-ratio: 4 / 5;
+            background: linear-gradient(135deg, #146c2e, #0b57d0);
+            border-radius: var(--radius-m);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 24px;
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body class="spark-widget-shell">
+
+<div class="app-layout">
+    <div id="viz-wrapper" class="viz-scroll-stack">
+        <div class="custom-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                <div>
+                    <h2 style="font-size: 20px; font-weight: 500; margin: 0; color: var(--on-surface-default);">SSHCO IT Health Operational Dashboard</h2>
+                    <p style="margin: 4px 0 0 0; color: var(--on-surface-de-emphasis);">Enforcing PM, SA, and Engineer access matrix, transition protocols, and M365 collaboration integrations.</p>
+                </div>
+                <!-- Global Controls -->
+                <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                    <div>
+                        <label style="font-size: 11px; font-weight: 600; text-transform: uppercase; display: block; margin-bottom: 4px; color: var(--on-surface-de-emphasis);">Active Role View</label>
+                        <select id="ctrl-role" onchange="updateGlobalParam('role', this.value)" style="padding: 6px 12px; border-radius: var(--radius-s); border: 1px solid var(--outline-variant); background: var(--surface); color: var(--on-surface-default); font-weight: 500;">
+                            <option value="Project Manager">Project Manager</option>
+                            <option value="Solution Architect">Solution Architect</option>
+                            <option value="Primary Assignee">Primary Assignee</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="font-size: 11px; font-weight: 600; text-transform: uppercase; display: block; margin-bottom: 4px; color: var(--on-surface-de-emphasis);">Global Quarter</label>
+                        <select id="ctrl-quarter" onchange="updateGlobalParam('quarter', this.value)" style="padding: 6px 12px; border-radius: var(--radius-s); border: 1px solid var(--outline-variant); background: var(--surface); color: var(--on-surface-default); font-weight: 500;">
+                            <option value="All">All Quarters</option>
+                            <option value="Q1" selected>Q1</option>
+                            <option value="Q2">Q2</option>
+                            <option value="Q3">Q3</option>
+                            <option value="Q4">Q4</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="font-size: 11px; font-weight: 600; text-transform: uppercase; display: block; margin-bottom: 4px; color: var(--on-surface-de-emphasis);">Global Sub-Team</label>
+                        <select id="ctrl-team" onchange="updateGlobalParam('team', this.value)" style="padding: 6px 12px; border-radius: var(--radius-s); border: 1px solid var(--outline-variant); background: var(--surface); color: var(--on-surface-default); font-weight: 500;">
+                            <option value="All" selected>All Teams</option>
+                            <option value="Help Desk">Help Desk</option>
+                            <option value="Infrastructure/Network">Infrastructure/Network</option>
+                            <option value="Cybersecurity">Cybersecurity</option>
+                            <option value="EHR Support">EHR Support</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px;">
+            <div class="custom-card" style="border-left: 4px solid var(--primary);">
+                <span style="font-size: 11px; color: var(--on-surface-de-emphasis); font-weight: 600; text-transform: uppercase;">Help Desk Volume</span>
+                <div style="font-size: 28px; font-weight: 700; margin-top: 4px;" id="stat-hd-count">0</div>
+                <span style="font-size: 11px; color: var(--on-surface-de-emphasis);">Simulated Tickets Staged</span>
+            </div>
+            <div class="custom-card" style="border-left: 4px solid var(--chart-3);">
+                <span style="font-size: 11px; color: var(--on-surface-de-emphasis); font-weight: 600; text-transform: uppercase;">Active Projects</span>
+                <div style="font-size: 28px; font-weight: 700; margin-top: 4px;" id="stat-prj-count">0</div>
+                <span style="font-size: 11px; color: var(--on-surface-de-emphasis);">Milestones Linked</span>
+            </div>
+            <div class="custom-card" style="border-left: 4px solid var(--success);">
+                <span style="font-size: 11px; color: var(--on-surface-de-emphasis); font-weight: 600; text-transform: uppercase;">Active Tasks</span>
+                <div style="font-size: 28px; font-weight: 700; margin-top: 4px;" id="stat-tsk-count">0</div>
+                <span style="font-size: 11px; color: var(--on-surface-de-emphasis);">Operational Tasks</span>
+            </div>
+            <div class="custom-card" style="border-left: 4px solid var(--negative);">
+                <span style="font-size: 11px; color: var(--on-surface-de-emphasis); font-weight: 600; text-transform: uppercase;">Tech Debt Alerts</span>
+                <div style="font-size: 28px; font-weight: 700; color: var(--negative); margin-top: 4px;" id="stat-debt-count">0</div>
+                <span style="font-size: 11px; color: var(--on-surface-de-emphasis);">Remediation Plans Needed</span>
+            </div>
+        </div>
+
+        <!-- Upper Row: Charts Section -->
+        <div class="grid-3">
+            <div class="custom-card">
+                <h3 style="font-size: 14px; font-weight: 600; margin-bottom: 12px; color: var(--on-surface-default);">Quarterly IT Burndown Progress</h3>
+                <div id="burndown" style="height: 280px; width: 100%;"></div>
+            </div>
+            <div class="custom-card">
+                <h3 style="font-size: 14px; font-weight: 600; margin-bottom: 12px; color: var(--on-surface-default);">Intake Channel Distribution</h3>
+                <div id="channelDistribution" style="height: 280px; width: 100%;"></div>
+            </div>
+            <div class="custom-card">
+                <h3 style="font-size: 14px; font-weight: 600; margin-bottom: 12px; color: var(--on-surface-default);">Resource Lifecycle Track</h3>
+                <div style="height: 280px; overflow-y: auto;">
+                    <table style="width: 100%; border-collapse: collapse; font-size: 12px; text-align: left;">
+                        <thead>
+                            <tr style="border-bottom: 1px solid var(--stroke-default); color: var(--on-surface-de-emphasis);">
+                                <th style="padding: 6px 0;">Asset/Staff Member</th>
+                                <th style="padding: 6px 0;">Type</th>
+                                <th style="padding: 6px 0;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="onboarding-table-body">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kanban Board Area -->
+        <div class="custom-card">
+            <h3 style="font-size: 14px; font-weight: 600; margin-bottom: 12px; color: var(--on-surface-default);">Skeletal Kanban Board</h3>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;" id="kanban-container">
+                <!-- Column 1: To Do -->
+                <div style="background: var(--surface-container-low); padding: 12px; border-radius: var(--radius-m); border: 1px solid var(--stroke-default);">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span style="font-weight: 600; color: var(--on-surface-default);">To Do</span>
+                        <span style="background: var(--stroke-default); padding: 2px 8px; border-radius: 10px; font-size: 11px;" id="count-todo">0</span>
+                    </div>
+                    <div id="col-todo" style="display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; padding: 4px;"></div>
+                </div>
+                <!-- Column 2: In Progress -->
+                <div style="background: var(--surface-container-low); padding: 12px; border-radius: var(--radius-m); border: 1px solid var(--stroke-default);">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span style="font-weight: 600; color: var(--on-surface-default);">In Progress</span>
+                        <span style="background: var(--stroke-default); padding: 2px 8px; border-radius: 10px; font-size: 11px;" id="count-inprogress">0</span>
+                    </div>
+                    <div id="col-inprogress" style="display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; padding: 4px;"></div>
+                </div>
+                <!-- Column 3: Done -->
+                <div style="background: var(--surface-container-low); padding: 12px; border-radius: var(--radius-m); border: 1px solid var(--stroke-default);">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span style="font-weight: 600; color: var(--on-surface-default);">Done / Closed</span>
+                        <span style="background: var(--stroke-default); padding: 2px 8px; border-radius: 10px; font-size: 11px;" id="count-done">0</span>
+                    </div>
+                    <div id="col-done" style="display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; padding: 4px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="custom-card" style="min-height: 400px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 12px;">
+                <div class="tab-bar" style="margin-bottom: 0;">
+                    <button class="tab-btn active" onclick="switchTableTab('table-master')">Master Records View</button>
+                    <button class="tab-btn" onclick="switchTableTab('table-reports')">Custom Report Builder & Engine</button>
+                    <button class="tab-btn" onclick="switchTableTab('table-m365')" style="display: flex; align-items: center; gap: 4px;">
+                        <span class="material-icons" style="font-size: 16px;">cloud_sync</span> MS Loop, Teams, PPT & Canva Suite
+                    </button>
+                </div>
+                <!-- Action / Export Desks -->
+                <div id="master-export-desk" style="display: flex; gap: 8px;">
+                    <button class="export-btn export-excel" onclick="exportToExcel('master')">
+                        <span class="material-icons" style="font-size: 16px;">table_view</span> Export Excel (.csv)
+                    </button>
+                    <button class="export-btn export-pdf" onclick="exportToPDF('master')">
+                        <span class="material-icons" style="font-size: 16px;">picture_as_pdf</span> Export PDF
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab 1: Master Records Table -->
+            <div id="tab-table-master">
+                <div style="height: 400px; overflow-y: auto; border: 1px solid var(--stroke-default); border-radius: var(--radius-s);">
+                    <div id="governanceTable"></div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Custom Reports Panel -->
+            <div id="tab-table-reports" style="display: none;">
+                <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 20px;">
+                    <!-- Report Creator Panel -->
+                    <div style="border-right: 1px solid var(--stroke-default); padding-right: 20px;">
+                        <h4 style="font-weight: 600; margin-bottom: 12px; color: var(--on-surface-default);">1. Configure New Report</h4>
+                        <div style="display: flex; flex-direction: column; gap: 12px;">
+                            <div>
+                                <label style="font-size: 11px; text-transform: uppercase; color: var(--on-surface-de-emphasis); font-weight: 600; display: block; margin-bottom: 4px;">Report Title Name</label>
+                                <input id="custom-rep-name" type="text" style="width: 100%; padding: 8px; border-radius: var(--radius-s); border: 1px solid var(--outline-variant); background: var(--surface);" placeholder="e.g. Q1 Network Blockers">
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                                <div>
+                                    <label style="font-size: 11px; text-transform: uppercase; color: var(--on-surface-de-emphasis); font-weight: 600; display: block; margin-bottom: 4px;">Filter by Team</label>
+                                    <select id="custom-rep-team" style="width: 100%; padding: 8px; border-radius: var(--radius-s); border: 1px solid var(--outline-variant); background: var(--surface);">
+                                        <option value="All">All Teams</option>
+                                        <option value="Help Desk">Help Desk</option>
+                                        <option value="Infrastructure/Network">Infrastructure/Network</option>
+                                        <option value="Cybersecurity">Cybersecurity</option>
+                                        <option value="EHR Support">EHR Support</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style="font-size: 11px; text-transform: uppercase; color: var(--on-surface-de-emphasis); font-weight: 600; display: block; margin-bottom: 4px;">Filter by Quarter</label>
+                                    <select id="custom-rep-quarter" style="width: 100%; padding: 8px; border-radius: var(--radius-s); border: 1px solid var(--outline-variant); background: var(--surface);">
+                                        <option value="All">All Quarters</option>
+                                        <option value="Q1">Q1</option>
+                                        <option value="Q2">Q2</option>
+                                        <option value="Q3">Q3</option>
+                                        <option value="Q4">Q4</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                                <div>
+                                    <label style="font-size: 11px; text-transform: uppercase; color: var(--on-surface-de-emphasis); font-weight: 600; display: block; margin-bottom: 4px;">Filter Status</label>
+                                    <select id="custom-rep-status" style="width: 100%; padding: 8px; border-radius: var(--radius-s); border: 1px solid var(--outline-variant); background: var(--surface);">
+                                        <option value="All">All Statuses</option>
+                                        <option value="To Do">To Do</option>
+                                        <option value="Under Architecture Review">Under Architecture Review</option>
+                                        <option value="In Progress">In Progress</option>
+                                        <option value="Blocked">Blocked</option>
+                                        <option value="Done">Done / Closed</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style="font-size: 11px; text-transform: uppercase; color: var(--on-surface-de-emphasis); font-weight: 600; display: block; margin-bottom: 4px;">Filter Source</label>
+                                    <select id="custom-rep-source" style="width: 100%; padding: 8px; border-radius: var(--radius-s); border: 1px solid var(--outline-variant); background: var(--surface);">
+                                        <option value="All">All Channels</option>
+                                        <option value="Email">Email</option>
+                                        <option value="Teams">Teams</option>
+                                        <option value="Zoom">Zoom</option>
+                                        <option value="Ticketing System">Ticketing System</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 16px; margin: 4px 0;">
+                                <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+                                    <input id="custom-rep-debt" type="checkbox">
+                                    <span style="font-size: 12px; color: var(--on-surface-default);">Tech Debt Only ⚠️</span>
+                                </label>
+                                <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+                                    <input id="custom-rep-blocker" type="checkbox">
+                                    <span style="font-size: 12px; color: var(--on-surface-default);">Blockers Only 🛑</span>
+                                </label>
+                            </div>
+                            <hr style="border: 0; border-top: 1px solid var(--stroke-default); margin: 4px 0;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                                <div>
+                                    <label style="font-size: 11px; text-transform: uppercase; color: var(--on-surface-de-emphasis); font-weight: 600; display: block; margin-bottom: 4px;">Grouping/Y-Axis Axis</label>
+                                    <select id="custom-rep-group" style="width: 100%; padding: 8px; border-radius: var(--radius-s); border: 1px solid var(--outline-variant); background: var(--surface);">
+                                        <option value="None">None (Full Raw Data View)</option>
+                                        <option value="team">Group by Technical Team</option>
+                                        <option value="status">Group by Workflow Status</option>
+                                        <option value="source">Group by Intake Source Channel</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style="font-size: 11px; text-transform: uppercase; color: var(--on-surface-de-emphasis); font-weight: 600; display: block; margin-bottom: 4px;">Aggregated Field Metric</label>
+                                    <select id="custom-rep-metric" style="width: 100%; padding: 8px; border-radius: var(--radius-s); border: 1px solid var(--outline-variant); background: var(--surface);">
+                                        <option value="count">Simple Count of Tickets</option>
+                                        <option value="effort">Sum of Effort Points Logged</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button id="btn-save-report" style="background: var(--primary); color: var(--on-primary); border: none; padding: 10px 16px; border-radius: var(--radius-s); font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
+                                <span class="material-icons" style="font-size: 16px;">save</span> Save & Render Report
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Saved Reports Library & Viewer -->
+                    <div>
+                        <h4 style="font-weight: 600; margin-bottom: 12px; color: var(--on-surface-default);">2. Active Reports & Library</h4>
+                        <div id="saved-reports-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; max-height: 180px; overflow-y: auto;">
+                            <!-- Populated dynamically via localStorage -->
+                        </div>
+                        
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <h4 style="font-weight: 600; margin: 0; color: var(--on-surface-default);">3. Rendered Report Visualization</h4>
+                            <!-- Custom Exporters -->
+                            <div id="custom-export-controls" style="display: flex; gap: 6px;">
+                                <button class="export-btn export-excel" onclick="exportToExcel('custom')">
+                                    <span class="material-icons" style="font-size: 14px;">table_view</span> Excel
+                                </button>
+                                <button class="export-btn export-pdf" onclick="exportToPDF('custom')">
+                                    <span class="material-icons" style="font-size: 14px;">picture_as_pdf</span> PDF
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div id="custom-report-output" style="border: 1px dashed var(--outline-variant); background: var(--surface-container-low); border-radius: var(--radius-s); padding: 12px; min-height: 160px;">
+                            <p style="color: var(--on-surface-de-emphasis); text-align: center; margin: 40px 0;">Configure filters on the left and click "Save & Render Report" or load a saved layout.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 3: SharePoint, MS Loop Hub & Expanded Presentation Connectors -->
+            <div id="tab-table-m365" style="display: none;">
+                <div class="sub-tab-bar">
+                    <button id="sub-tab-btn-sp" class="sub-tab-btn active" onclick="switchSubIntegrationTab('sp-loop')">SharePoint & MS Loop</button>
+                    <button id="sub-tab-btn-ppt" class="sub-tab-btn" onclick="switchSubIntegrationTab('ppt-sway')">PowerPoint & Sway</button>
+                    <button id="sub-tab-btn-canva" class="sub-tab-btn" onclick="switchSubIntegrationTab('canva')">Canva Design Studio</button>
+                </div>
+
+                <!-- Sub-tab 1: SharePoint & Loop -->
+                <div id="sub-tab-content-sp-loop">
+                    <div style="display: grid; grid-template-columns: 1.2fr 1.8fr; gap: 20px;">
+                        <!-- Column Left: SharePoint Connectivity Hub -->
+                        <div style="border-right: 1px solid var(--stroke-default); padding-right: 20px; display: flex; flex-direction: column; gap: 16px;">
+                            <div>
+                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                                    <img src="https://img.icons8.com/color/48/sharepoint.png" width="24" height="24" alt="SharePoint">
+                                    <h4 style="font-weight: 600; margin: 0; color: var(--on-surface-default);">SharePoint List Integrator</h4>
+                                </div>
+                                <p style="font-size: 12px; color: var(--on-surface-de-emphasis); margin: 0 0 12px 0;">Map dashboard parameters and synchronize operational records to target cloud environments.</p>
+                                
+                                <div style="display: flex; flex-direction: column; gap: 10px;">
+                                    <div>
+                                        <label style="font-size: 11px; text-transform: uppercase; color: var(--on-surface-de-emphasis); font-weight: 600; display: block; margin-bottom: 2px;">SharePoint Tenant Site URL</label>
+                                        <input id="sp-site-url" type="text" style="width: 100%; padding: 6px 10px; border-radius: var(--radius-s); border: 1px solid var(--outline-variant); background: var(--surface); font-family: var(--ff-mono); font-size: 12px;" value="https://sshco.sharepoint.com/sites/IT-Operations">
+                                    </div>
+                                    <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 8px;">
+                                        <div>
+                                            <label style="font-size: 11px; text-transform: uppercase; color: var(--on-surface-de-emphasis); font-weight: 600; display: block; margin-bottom: 2px;">Destination List Name</label>
+                                            <select id="sp-list-name" style="width: 100%; padding: 6px; border-radius: var(--radius-s); border: 1px solid var(--outline-variant); background: var(--surface);">
+                                                <option value="SSHCO_HelpDesk_Staging">SSHCO HelpDesk Staging</option>
+                                                <option value="IT_Infrastructure_Inventory">IT Infrastructure Inventory</option>
+                                                <option value="Active_Organizational_Blockers">Active Organizational Blockers</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label style="font-size: 11px; text-transform: uppercase; color: var(--on-surface-de-emphasis); font-weight: 600; display: block; margin-bottom: 2px;">Map Scope</label>
+                                            <select id="sp-map-scope" style="width: 100%; padding: 6px; border-radius: var(--radius-s); border: 1px solid var(--outline-variant); background: var(--surface);">
+                                                <option value="current">Current Filters</option>
+                                                <option value="all">Full 1,050 Set</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <button id="btn-sp-sync" onclick="triggerSharePointSync()" style="background: #0078d4; color: #fff; border: none; padding: 10px 14px; border-radius: var(--radius-s); font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px;">
+                                        <span class="material-icons" style="font-size: 18px;">cloud_upload</span> Sync to SharePoint List
+                                    </button>
+                                    <div class="sync-progress-bar" id="sp-sync-bar">
+                                        <div class="sync-progress-bar-fill" id="sp-sync-bar-fill"></div>
+                                    </div>
+                                    <span id="sp-sync-status" style="font-size: 11px; color: var(--on-surface-de-emphasis); text-align: center; display: block; font-weight: 500;">Connection State: Idle</span>
+                                </div>
+                            </div>
+
+                            <hr style="border: 0; border-top: 1px solid var(--stroke-default); margin: 4px 0;">
+
+                            <div>
+                                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                                    <h5 style="font-weight: 600; margin: 0; font-size: 13px;">SharePoint Document Library (Local Synced Hub)</h5>
+                                    <button onclick="triggerUploadMockFile()" style="background:transparent; border:none; cursor:pointer; color:var(--primary); display:flex; align-items:center; gap:4px; font-size:11px; font-weight:600;">
+                                        <span class="material-icons" style="font-size:14px;">upload_file</span> Add SOP
+                                    </button>
+                                </div>
+                                <div id="sp-document-library" style="background: var(--surface-container-low); border: 1px solid var(--stroke-default); border-radius: var(--radius-s); max-height: 180px; overflow-y: auto;">
+                                    <!-- Synced documents list -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Column Right: MS Loop Live Components Workspace -->
+                        <div style="display: flex; flex-direction: column; gap: 16px;">
+                            <div>
+                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                                    <img src="https://img.icons8.com/color/48/microsoft-loop.png" width="24" height="24" alt="MS Loop">
+                                    <h4 style="font-weight: 600; margin: 0; color: var(--on-surface-default);">Microsoft Loop Component Exporter</h4>
+                                </div>
+                                <p style="font-size: 12px; color: var(--on-surface-de-emphasis); margin: 0 0 12px 0;">Package active dashboard states, metrics, or custom charts into Live Loop dynamic cards.</p>
+
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                                    <div>
+                                        <label style="font-size: 11px; text-transform: uppercase; color: var(--on-surface-de-emphasis); font-weight: 600; display: block; margin-bottom: 2px;">Loop Frame Template</label>
+                                        <select id="loop-component-type" onchange="generateLoopComponentCode()" style="width: 100%; padding: 6px; border-radius: var(--radius-s); border: 1px solid var(--outline-variant); background: var(--surface);">
+                                            <option value="metrics">IT Burndown Progress Table</option>
+                                            <option value="blockers">Active Blockers & Tech Debt Grid</option>
+                                            <option value="channel">Intake Source Metrics Chart</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label style="font-size: 11px; text-transform: uppercase; color: var(--on-surface-de-emphasis); font-weight: 600; display: block; margin-bottom: 2px;">Export Live Component</label>
+                                        <button onclick="copyLoopEmbedCode()" style="width: 100%; background: var(--primary-container); color: var(--on-primary-container); border: 1px solid var(--primary); padding: 5px 12px; border-radius: var(--radius-s); font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                                            <span class="material-icons" style="font-size: 16px;">content_copy</span> Copy Embed Code
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div style="background: var(--surface-container-low); padding: 8px 12px; border-radius: var(--radius-s); border: 1px solid var(--stroke-default); margin-bottom: 12px;">
+                                    <label style="font-size: 11px; text-transform: uppercase; color: var(--on-surface-de-emphasis); font-weight: 600; display: block; margin-bottom: 4px;">Dynamic Loop Integration Schema</label>
+                                    <textarea id="loop-embed-code" readonly style="width: 100%; height: 50px; font-family: var(--ff-mono); font-size: 11px; background: var(--surface); border: 1px solid var(--stroke-default); border-radius: 4px; padding: 4px; resize: none;"></textarea>
+                                </div>
+                            </div>
+
+                            <hr style="border: 0; border-top: 1px solid var(--stroke-default); margin: 0;">
+
+                            <!-- Sandbox Canvas mimicking Realtime Loop Collaboration -->
+                            <div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                    <h5 style="font-weight: 600; margin: 0; font-size: 13px; display: flex; align-items: center; gap: 4px;">
+                                        <span class="custom-badge badge-m365">Live Connected</span> MS Loop Real-Time Co-Authoring Sandbox
+                                    </h5>
+                                    <span id="loop-save-indicator" style="font-size: 11px; color: var(--on-surface-de-emphasis); font-style: italic;">Synced with M365 Cloud</span>
+                                </div>
+
+                                <div class="loop-sandbox">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #bfdbfe; padding-bottom: 6px; margin-bottom: 8px;">
+                                        <span style="font-weight: 700; font-size: 12px; color: #1e3a8a;">📝 Collaborative Scratchpad & Notes</span>
+                                        <div style="display: flex; align-items: center; gap: -4px;">
+                                            <div style="width: 20px; height: 20px; border-radius: 50%; background: #d83b01; color: white; font-size: 9px; display: flex; align-items: center; justify-content: center; font-weight: bold; border: 2px solid white; z-index: 3;" title="Sarah Jenkins (PM)">SJ</div>
+                                            <div style="width: 20px; height: 20px; border-radius: 50%; background: #107c41; color: white; font-size: 9px; display: flex; align-items: center; justify-content: center; font-weight: bold; border: 2px solid white; z-index: 2;" title="Dr. Elara Vance (SA)">EV</div>
+                                            <div style="width: 20px; height: 20px; border-radius: 50%; background: #0078d4; color: white; font-size: 9px; display: flex; align-items: center; justify-content: center; font-weight: bold; border: 2px solid white; z-index: 1;" title="You (IT Engineer)">ME</div>
+                                        </div>
+                                    </div>
+                                    <textarea id="loop-collab-textarea" oninput="handleUserLoopTyping()" style="width: 100%; height: 90px; border: none; background: transparent; font-size: 13px; color: #1e293b; resize: none; outline: none; line-height: 1.5;" placeholder="Start writing live-synced remarks here. Watch coworkers collaborate or update comments on tickets real-time..."></textarea>
+                                    
+                                    <div style="margin-top: 8px; border-top: 1px dashed #bfdbfe; padding-top: 6px; font-size: 11px; color: var(--on-surface-de-emphasis); display: flex; justify-content: space-between;" id="loop-active-writers">
+                                        <span>Active Workspace: SSHCO Health-Fair Deployment SOP</span>
+                                        <span style="color: #0d47a1; font-weight: 500;" id="loop-typer-name">Dr. Elara Vance is typing...</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sub-tab 2: PowerPoint & Sway Dynamic Presentation Builders -->
+                <div id="sub-tab-content-ppt-sway" style="display: none;">
+                    <div style="display: grid; grid-template-columns: 1.6fr 1.4fr; gap: 20px;">
+                        
+                        <!-- Column Left: Interactive PowerPoint Deck Builder -->
+                        <div>
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <img src="https://img.icons8.com/color/48/microsoft-powerpoint.png" width="24" height="24" alt="PowerPoint">
+                                    <h4 style="font-weight: 600; margin: 0; color: var(--on-surface-default);">PowerPoint Executive Slide Deck Builder</h4>
+                                </div>
+                                <div style="display: flex; gap: 8px; align-items: center;">
+                                    <select id="ppt-theme" onchange="applyPPTTheme(this.value)" style="padding: 4px 8px; border-radius: var(--radius-s); font-size: 11px; font-weight: 600; background: var(--surface-container-high); border: 1px solid var(--stroke-default); color: var(--on-surface-default);">
+                                        <option value="indigo">Executive Navy</option>
+                                        <option value="emerald">Clinical Emerald</option>
+                                        <option value="crimson">Compliance Orange</option>
+                                    </select>
+                                    <button class="export-btn export-excel" style="padding: 4px 10px; font-size:11px;" onclick="triggerPPTExport()">
+                                        <span class="material-icons" style="font-size: 14px;">slideshow</span> Download Deck (.pptx)
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Slide Screen Frame -->
+                            <div id="ppt-screen" class="slideshow-screen">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span style="font-size: 10px; text-transform: uppercase; font-weight: 700; letter-spacing: 1px;" id="ppt-slide-header">SSHCO IT Health Strategy</span>
+                                    <span style="font-family: var(--ff-mono); font-size: 10px; background: rgba(255,255,255,0.15); padding: 2px 8px; border-radius: 4px;" id="ppt-slide-number">Slide 1 of 3</span>
+                                </div>
+
+                                <div id="ppt-slide-body" style="margin: 20px 0; min-height: 120px; display: flex; flex-direction: column; justify-content: center;">
+                                    <!-- Rendered Slide Body Content -->
+                                </div>
+
+                                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 8px; font-size: 9px; opacity: 0.85;">
+                                    <span>South Side Healthy Community Organization • Confidential</span>
+                                    <span>M365 Live Link Active</span>
+                                </div>
+                            </div>
+
+                            <!-- Carousel Slide Steppers -->
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px; background: var(--surface-container); padding: 8px 12px; border-radius: var(--radius-s);">
+                                <span style="font-size: 12px; font-weight: 500; color: var(--on-surface-de-emphasis);" id="collab-status">Connected to Active Q1 Operational Records</span>
+                                <div style="display: flex; gap: 8px;">
+                                    <button onclick="changeSlide(-1)" style="border: 1px solid var(--stroke-default); background: var(--surface); padding: 4px 12px; border-radius: 4px; cursor: pointer; display: flex; align-items: center;">
+                                        <span class="material-icons" style="font-size: 16px;">chevron_left</span> Previous
+                                    </button>
+                                    <button onclick="changeSlide(1)" style="border: 1px solid var(--stroke-default); background: var(--surface); padding: 4px 12px; border-radius: 4px; cursor: pointer; display: flex; align-items: center;">
+                                        Next <span class="material-icons" style="font-size: 16px;">chevron_right</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Column Right: Sway Interactive Newsletter Publisher -->
+                        <div style="border-left: 1px solid var(--stroke-default); padding-left: 20px;">
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                                <img src="https://img.icons8.com/color/48/microsoft-sway.png" width="24" height="24" alt="Sway">
+                                <h4 style="font-weight: 600; margin: 0; color: var(--on-surface-default);">Microsoft Sway Story Newsletter Exporter</h4>
+                            </div>
+                            <p style="font-size: 12px; color: var(--on-surface-de-emphasis); margin: 0 0 12px 0;">Export active metrics, chart indicators, and blocker updates into Sway's interactive newsletters format.</p>
+
+                            <!-- Sway Story Mock Preview Box -->
+                            <div class="sway-frame-container">
+                                <div style="border-bottom: 2px solid #6c3baf; padding-bottom: 8px; margin-bottom: 12px;">
+                                    <span style="font-size: 10px; font-weight: 700; color: #6c3baf; text-transform: uppercase; letter-spacing: 1px;">Sway Card Stream Preview</span>
+                                    <h5 style="margin: 4px 0 0 0; font-size: 14px; font-weight: 600; color: var(--on-surface-default);">SSHCO IT Health & Status Summary</h5>
+                                </div>
+
+                                <div style="display: flex; flex-direction: column; gap: 10px; font-size: 12px;">
+                                    <div style="background: var(--surface); padding: 10px; border-radius: 6px; border-left: 3px solid #6c3baf;">
+                                        <span style="font-weight: 600; display: block; color: var(--on-surface-default);">Header Banner Card</span>
+                                        <p style="margin: 4px 0 0 0; color: var(--on-surface-de-emphasis); font-style: italic;">"SSHCO Quarterly Infrastructure Operations Dashboard - Performance Milestones"</p>
+                                    </div>
+                                    <div style="background: var(--surface); padding: 10px; border-radius: 6px; border-left: 3px solid #146c2e;">
+                                        <span style="font-weight: 600; display: block; color: var(--on-surface-default);">Dynamic Metrics Grid Card</span>
+                                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px;" id="sway-placeholder-metrics">
+                                            <!-- Dynamically filled with active stats -->
+                                        </div>
+                                    </div>
+                                    <div style="background: var(--surface); padding: 10px; border-radius: 6px; border-left: 3px solid #d83b01;">
+                                        <span style="font-weight: 600; display: block; color: var(--on-surface-default);">Active Blocker List Card</span>
+                                        <p id="sway-placeholder-blocker" style="margin: 4px 0 0 0; color: var(--on-surface-de-emphasis);">Analyzing critical organizational blocker count...</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button onclick="copySwaySOPMarkup()" style="width: 100%; margin-top: 12px; background: #6c3baf; color: #fff; border: none; padding: 10px; border-radius: var(--radius-s); font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                                <span class="material-icons" style="font-size: 18px;">content_paste</span> Copy Sway Markdown Outline
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sub-tab 3: Canva Graphic Design Studio -->
+                <div id="sub-tab-content-canva" style="display: none;">
+                    <div style="display: grid; grid-template-columns: 1.2fr 1.8fr; gap: 20px;">
+                        
+                        <!-- Column Left: Canva Design Controller Panel -->
+                        <div style="border-right: 1px solid var(--stroke-default); padding-right: 20px; display: flex; flex-direction: column; gap: 12px;">
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                                <img src="https://img.icons8.com/color/48/canva.png" width="24" height="24" alt="Canva">
+                                <h4 style="font-weight: 600; margin: 0; color: var(--on-surface-default);">Canva Community Poster Studio</h4>
+                            </div>
+                            <p style="font-size: 12px; color: var(--on-surface-de-emphasis); margin: 0 0 8px 0;">Customize community support flyers and deployment announcement templates matching active IT milestones.</p>
+
+                            <div>
+                                <label style="font-size: 11px; text-transform: uppercase; color: var(--on-surface-de-emphasis); font-weight: 600; display: block; margin-bottom: 4px;">Poster Header Title</label>
+                                <input id="canva-title" type="text" oninput="updateCanvaPoster()" style="width: 100%; padding: 8px; border-radius: var(--radius-s); border: 1px solid var(--outline-variant); background: var(--surface);" value="SSHCO Health Fair Staging">
+                            </div>
+                            <div>
+                                <label style="font-size: 11px; text-transform: uppercase; color: var(--on-surface-de-emphasis); font-weight: 600; display: block; margin-bottom: 4px;">Sub-headline Message</label>
+                                <textarea id="canva-subtext" oninput="updateCanvaPoster()" style="width: 100%; height: 50px; padding: 8px; border-radius: var(--radius-s); border: 1px solid var(--outline-variant); background: var(--surface); resize: none;">Free Clinic Wi-Fi & Tablet Intake Terminals configured for community deployment.</textarea>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                                <div>
+                                    <label style="font-size: 11px; text-transform: uppercase; color: var(--on-surface-de-emphasis); font-weight: 600; display: block; margin-bottom: 4px;">Poster Backdrop</label>
+                                    <select id="canva-bg-style" onchange="updateCanvaPoster()" style="width: 100%; padding: 8px; border-radius: var(--radius-s); border: 1px solid var(--outline-variant); background: var(--surface);">
+                                        <option value="cool">Healthcare Teal-Blue</option>
+                                        <option value="sunset">Sunset Orange</option>
+                                        <option value="deep">Minimal Night Gradient</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style="font-size: 11px; text-transform: uppercase; color: var(--on-surface-de-emphasis); font-weight: 600; display: block; margin-bottom: 4px;">Highlight Milestone</label>
+                                    <select id="canva-highlight-stat" onchange="updateCanvaPoster()" style="width: 100%; padding: 8px; border-radius: var(--radius-s); border: 1px solid var(--outline-variant); background: var(--surface);">
+                                        <option value="volume">Intake Ticket Volume</option>
+                                        <option value="milestone">Active Project Milestone Count</option>
+                                        <option value="onboarding">Staged Resource Count</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <button onclick="triggerCanvaExport()" style="width: 100%; margin-top: 8px; background: #00c4cc; color: #fff; border: none; padding: 10px; border-radius: var(--radius-s); font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                                <span class="material-icons" style="font-size: 18px;">cloud_download</span> Export Design Frame (.png)
+                            </button>
+                        </div>
+
+                        <!-- Column Right: Canva Graphic Poster Frame Workspace Canvas -->
+                        <div style="display: flex; align-items: center; justify-content: center;">
+                            <div id="canva-canvas-flyer" class="canva-poster">
+                                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.25); padding-bottom: 8px;">
+                                    <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px;">SSHCO Community Outreach</span>
+                                    <span class="material-icons" style="font-size: 16px;">health_and_safety</span>
+                                </div>
+
+                                <div style="margin: 20px 0;">
+                                    <h2 id="canva-flyer-title" style="font-size: 20px; font-weight: 700; margin: 0; line-height: 1.2;">SSHCO Health Fair Staging</h2>
+                                    <p id="canva-flyer-subtext" style="font-size: 11px; opacity: 0.9; margin: 8px 0 0 0; line-height: 1.4;">Free Clinic Wi-Fi & Tablet Intake Terminals configured for community deployment.</p>
+                                </div>
+
+                                <div style="background: rgba(255,255,255,0.15); border-radius: var(--radius-s); padding: 12px; text-align: center;">
+                                    <span style="font-size: 9px; text-transform: uppercase; display: block; opacity: 0.85;">ACTIVE DEPLOYMENT METRIC</span>
+                                    <div id="canva-flyer-stat-val" style="font-size: 24px; font-weight: 700; margin: 4px 0;">0</div>
+                                    <span id="canva-flyer-stat-lbl" style="font-size: 10px; opacity: 0.9;">Total help desk staging tasks</span>
+                                </div>
+
+                                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 8px; opacity: 0.8; margin-top: 10px;">
+                                    <span>Template Configured in Canva Studio</span>
+                                    <span>2026 Roadmap</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Dialog overlay for robust CRUD Governance -->
+<div class="modal-overlay" id="tktModal">
+    <div class="modal-content">
+        <div style="background: var(--surface-container-high); padding: 16px; border-bottom: 1px solid var(--stroke-default); display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span id="modal-badge" class="custom-badge badge-ticket">TICKET</span>
+                <h3 id="modal-tkt-id" style="font-size: 16px; font-weight: 600; margin: 0; font-family: var(--ff-mono);">HD-1001</h3>
+            </div>
+            <button onclick="closeModal()" style="background: transparent; border: none; cursor: pointer;"><span class="material-icons" style="color: var(--on-surface-de-emphasis);">close</span></button>
+        </div>
+        <div style="padding: 16px; display: flex; flex-direction: column; gap: 16px;">
+            <div id="modal-lock-alert" style="background: var(--negative-surface); color: var(--negative); padding: 8px 12px; border-radius: var(--radius-s); display: none; align-items: center; gap: 8px; font-weight: 500;">
+                <span class="material-icons">lock</span> STATUS IS "UNDER ARCHITECTURE REVIEW" - ASSIGNEE & TARGET RESOLUTION DATE EDITS ARE BLOCKED.
+            </div>
+
+            <!-- Field Sets grouped by PRD specifications -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <!-- Section 1: Metadata -->
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    <span style="font-size: 11px; text-transform: uppercase; color: var(--on-surface-de-emphasis); font-weight: 600;">1. Core Metadata</span>
+                    <div>
+                        <label style="font-size: 12px; color: var(--on-surface-de-emphasis); display: block; margin-bottom: 2px;">Title / Summary</label>
+                        <input id="modal-title" type="text" class="field-node" style="width: 100%; padding: 8px; border-radius: var(--radius-s); font-size: 13px;">
+                    </div>
+                    <div>
+                        <label style="font-size: 12px; color: var(--on-surface-de-emphasis); display: block; margin-bottom: 2px;">Description</label>
+                        <textarea id="modal-desc" class="field-node" style="width: 100%; height: 60px; padding: 8px; border-radius: var(--radius-s); font-size: 13px;"></textarea>
+                    </div>
+                    <div>
+                        <label style="font-size: 12px; color: var(--on-surface-de-emphasis); display: block; margin-bottom: 2px;">Item Type</label>
+                        <select id="modal-type" class="field-node" style="width: 100%; padding: 8px; border-radius: var(--radius-s); font-size: 13px;">
+                            <option value="Help Desk Ticket">Help Desk Ticket</option>
+                            <option value="Project">Project</option>
+                            <option value="Task">Task</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Section 2: Delivery & Execution -->
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    <span style="font-size: 11px; text-transform: uppercase; color: var(--on-surface-de-emphasis); font-weight: 600;">2. Delivery & Execution</span>
+                    <div>
+                        <label style="font-size: 12px; color: var(--on-surface-de-emphasis); display: block; margin-bottom: 2px;">Current Status</label>
+                        <select id="modal-status" class="field-node" style="width: 100%; padding: 8px; border-radius: var(--radius-s); font-size: 13px;">
+                            <option value="To Do">To Do</option>
+                            <option value="Under Architecture Review">Under Architecture Review</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Blocked">Blocked</option>
+                            <option value="Done">Done</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="font-size: 12px; color: var(--on-surface-de-emphasis); display: block; margin-bottom: 2px;">Target Resolution Date</label>
+                        <input id="modal-target-date" type="date" class="field-node" style="width: 100%; padding: 8px; border-radius: var(--radius-s); font-size: 13px;">
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                        <div>
+                            <label style="font-size: 12px; color: var(--on-surface-de-emphasis); display: block; margin-bottom: 2px;">Effort Points</label>
+                            <input id="modal-effort" type="number" class="field-node" style="width: 100%; padding: 8px; border-radius: var(--radius-s); font-size: 13px;">
+                        </div>
+                        <div>
+                            <label style="font-size: 12px; color: var(--on-surface-de-emphasis); display: block; margin-bottom: 2px;">Primary Assignee</label>
+                            <input id="modal-assignee" type="text" class="field-node" style="width: 100%; padding: 8px; border-radius: var(--radius-s); font-size: 13px;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid var(--stroke-default); margin: 0;">
+
+            <!-- Section 3: Architecture & Tech Debt (SA Focus) -->
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                <span style="font-size: 11px; text-transform: uppercase; color: var(--on-surface-de-emphasis); font-weight: 600;">3. Architectural & Technical Governance</span>
+                <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 16px;">
+                    <div>
+                        <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer; margin-top: 24px;">
+                            <input id="modal-tech-debt" type="checkbox" class="field-node">
+                            <span style="font-weight: 600; font-size: 13px;">Technical Debt Indicator ⚠️</span>
+                        </label>
+                    </div>
+                    <div>
+                        <label style="font-size: 12px; color: var(--on-surface-de-emphasis); display: block; margin-bottom: 2px;">Tech Debt Remediation Plan</label>
+                        <input id="modal-remediation" type="text" class="field-node" style="width: 100%; padding: 8px; border-radius: var(--radius-s); font-size: 13px;" placeholder="Plan required to move task to Closed/Done">
+                    </div>
+                </div>
+                <div>
+                    <label style="font-size: 12px; color: var(--on-surface-de-emphasis); display: block; margin-bottom: 2px;">Proposed Solution / Design</label>
+                    <input id="modal-solution" type="text" class="field-node" style="width: 100%; padding: 8px; border-radius: var(--radius-s); font-size: 13px;">
+                </div>
+            </div>
+        </div>
+        <div style="background: var(--surface-container-high); padding: 12px 16px; border-top: 1px solid var(--stroke-default); display: flex; justify-content: flex-end; gap: 12px;">
+            <button onclick="closeModal()" style="background: transparent; color: var(--on-surface-de-emphasis); border: 1px solid var(--outline-variant); padding: 6px 16px; border-radius: var(--radius-s); font-weight: 500; cursor: pointer;">Cancel</button>
+            <button id="btn-save-modal" style="background: var(--primary); color: var(--on-primary); border: none; padding: 6px 16px; border-radius: var(--radius-s); font-weight: 600; cursor: pointer;">Apply & Save Updates</button>
+        </div>
+    </div>
+</div>
+
+<!-- Governance Blocker Notification Banner -->
+<div class="toast-banner" id="governanceToast">
+    <span class="material-icons" style="font-size: 24px;">gavel</span>
+    <div style="display: flex; flex-direction: column;">
+        <span style="font-weight: 600;" id="toast-title">Governance Blocker</span>
+        <span style="font-size: 12px;" id="toast-message">Remediation plan is required for Tech Debt flags prior to closing items.</span>
+    </div>
+</div>
+
+<script>
+// Mock data categories
+const TEAMS = ["Help Desk", "Infrastructure/Network", "Cybersecurity", "EHR Support"];
+const STATUSES = ["To Do", "Under Architecture Review", "In Progress", "Blocked", "Done"];
+const SOURCES = ["Email", "Teams", "Zoom", "Ticketing System"];
+const QUARTERS = ["Q1", "Q2", "Q3", "Q4"];
+const ROLES = ["Project Manager", "Solution Architect", "Primary Assignee"];
+
+// Access mapping matrix based on PRD requirements
+const PERMISSIONS = {
+    "Project Manager": ["title", "desc", "type", "target-date", "effort", "assignee"],
+    "Solution Architect": ["title", "desc", "type", "tech-debt", "remediation", "solution"],
+    "Primary Assignee": ["status", "effort", "remediation"] // Minimal edit access
+};
+
+// Generates exactly 1050 items consisting of 1000 tickets, 20 projects, and 30 operational tasks
+function generateMockITData() {
+    let seed = 12345;
+    function deterministicRandom() {
+        let x = Math.sin(seed++) * 10000;
+        return x - Math.floor(x);
+    }
+
+    const items = [];
+    
+    // 1. Generate 1,000 Help Desk Tickets
+    for (let i = 1; i <= 1000; i++) {
+        const qVal = QUARTERS[Math.floor(deterministicRandom() * QUARTERS.length)];
+        const weekNum = qVal === "Q1" ? Math.floor(deterministicRandom() * 13) + 1 :
+                        qVal === "Q2" ? Math.floor(deterministicRandom() * 13) + 14 :
+                        qVal === "Q3" ? Math.floor(deterministicRandom() * 13) + 27 :
+                                       Math.floor(deterministicRandom() * 12) + 40;
+        const status = STATUSES[Math.floor(deterministicRandom() * STATUSES.length)];
+        const source = SOURCES[Math.floor(deterministicRandom() * SOURCES.length)];
+        const techDebt = deterministicRandom() < 0.05; // 5% tech debt rate
+        const isBlocker = deterministicRandom() < 0.04;
+
+        items.push({
+            id: `HD-${1000 + i}`,
+            title: `EHR Desktop Patch #${i} - Clinic Node`,
+            description: `Help Desk standard support ticket related to credentials access management and client workstation configurations.`,
+            type: "Help Desk Ticket",
+            status,
+            quarter: qVal,
+            week: `W${weekNum}`,
+            team: "Help Desk",
+            techDebt,
+            techDebtRemediation: techDebt ? "Optimize user credentials syncing profile" : "",
+            proposedSolution: "Re-index registry configurations on host node.",
+            targetResolutionDate: "2026-06-30",
+            primaryAssignee: `Engineer_${Math.floor(deterministicRandom() * 10) + 1}`,
+            isBlocker,
+            effort: Math.floor(deterministicRandom() * 3) + 1,
+            source
+        });
+    }
+
+    // 2. Generate 20 High-level Projects
+    const projectTitles = [
+        "EHR Integration for Safety-Net Hospital", "Mobile Health Unit Network Deployment",
+        "HIPAA Compliance Audit & VM Patching", "Community Wireless Access Point Rollout",
+        "SSHCO Disaster Recovery Staging Node", "Next-Gen Patient Telehealth Launch",
+        "Active Directory SSO Federation Project", "Organization Phishing Simulation Drill",
+        "South Side Mainframe Redundancy Phase", "Legacy SQL Server Schema Migration",
+        "AWS EHR Backup Encryption Standard", "Clinic Network Switch Consolidation",
+        "Patient Intake Barcode Scanner Sync", "Pharmacy Domain Virtual LAN Split",
+        "Wired Infrastructure Health Fair Provision", "SSHCO Internal Portal Re-architecture",
+        "Multi-factor VPN Protocol Standard", "Pharmacy Dispense Auto-Logger Setup",
+        "Clinical Metrics Analytics Dashboard", "Remote Care Access Terminal Provision"
+    ];
+    for (let i = 0; i < 20; i++) {
+        const qVal = QUARTERS[i % QUARTERS.length];
+        const weekNum = (i * 2) % 52 + 1;
+        const status = STATUSES[i % STATUSES.length];
+        const team = TEAMS[(i + 1) % TEAMS.length];
+        const techDebt = i % 4 === 0;
+
+        items.push({
+            id: `PRJ-${100 + i}`,
+            title: projectTitles[i] || `Enterprise Project #${i}`,
+            description: `Cross-departmental community IT transformation project with strategic organizational governance rules.`,
+            type: "Project",
+            status,
+            quarter: qVal,
+            week: `W${weekNum}`,
+            team,
+            techDebt,
+            techDebtRemediation: techDebt ? "Execute structural codebase audits on migration script" : "",
+            proposedSolution: "Apply centralized enterprise orchestration configurations.",
+            targetResolutionDate: "2026-09-15",
+            primaryAssignee: `Lead_Arch_${i}`,
+            isBlocker: i % 7 === 0,
+            effort: Math.floor(deterministicRandom() * 10) + 15,
+            source: "Zoom"
+        });
+    }
+
+    // 3. Generate 30 Critical IT Tasks
+    const taskTitles = [
+        "Update Server Room SSL Certificates", "Backup Active Directory Controllers",
+        "Inspect Core Firewall Rule Policies", "Renew Clinic DNS Registrar Records",
+        "Patch Local Hypervisor Host Engines", "Conduct Intrusion Pentest on Portal",
+        "Replace Core Switch SFP Module", "Prune Legacy DNS Mapping Tables",
+        "Verify Remote Cold Backup Logs", "Optimize Client Antivirus Profiles",
+        "Provision Onboarding Asset Kits", "Verify Pharmacy Network Gateway Rules",
+        "Audit Partner Contractor Access Logs", "Update EHR System API Handlers",
+        "Clean Up Local Server Cable Runs", "Run Battery Cycles on Core UPS",
+        "Calibrate Kiosk Access Configurations", "Document EHR Database Index Stacks",
+        "Sync Clinic Tracking Coordinates", "Audit EHR Compliance Field Locks",
+        "Review Security Keys Staged Stock", "Deploy EHR Logging Framework",
+        "Inspect Local Patch Panel Ports", "Clean Legacy NAS Mapping Folder",
+        "Calibrate Intake Station Nodes", "Verify Telehealth Gateway Tunneling",
+        "Deploy MFA Configuration Script", "Optimize Master Query Indexes",
+        "Inspect Server Room HVAC Alarms", "Prune Contractor AD Group Handles"
+    ];
+    for (let i = 0; i < 30; i++) {
+        const qVal = QUARTERS[(i + 3) % QUARTERS.length];
+        const weekNum = (i * 1.5) % 52 + 1;
+        const status = STATUSES[i % STATUSES.length];
+        const team = TEAMS[i % TEAMS.length];
+        const techDebt = i % 5 === 0;
+
+        items.push({
+            id: `TSK-${200 + i}`,
+            title: taskTitles[i] || `Technical Task #${i}`,
+            description: `Core maintenance task aimed at supporting network and application runtime environments.`,
+            type: "Task",
+            status,
+            quarter: qVal,
+            week: `W${Math.floor(weekNum)}`,
+            team,
+            techDebt,
+            techDebtRemediation: techDebt ? "Re-wire legacy patch connections" : "",
+            proposedSolution: "Deploy scheduled cron automated tasks.",
+            targetResolutionDate: "2026-11-01",
+            primaryAssignee: `SysAdmin_${i}`,
+            isBlocker: i % 10 === 0,
+            effort: Math.floor(deterministicRandom() * 6) + 4,
+            source: "Email"
+        });
+    }
+
+    return items;
+}
+
+// Simulated roster tracking
+const ROSTER_DATA = [
+    { name: "Marcus Reynolds (EHR Analyst)", type: "Staff Member", status: "Onboarding" },
+    { name: "Mobile Clinic Host B", type: "Hardware Asset", status: "Active" },
+    { name: "Dr. Elara Vance (Clinician)", type: "Staff Member", status: "Active" },
+    { name: "Pharmacy Tablet Unit 12", type: "Hardware Asset", status: "Onboarding" },
+    { name: "VLAN Router (Site Delta)", type: "Hardware Asset", status: "Active" },
+    { name: "Sarah Jenkins (Contractor)", type: "Staff Member", status: "Offboarding" },
+    { name: "Stale EHR Integration Key", type: "Hardware Asset", status: "Offboarding" }
+];
+
+// SharePoint Synced Files database (Mock metadata)
+let SP_DOCS = [
+    { name: "SSHCO_Disaster_Recovery_Protocol.pdf", version: "v2.1", size: "1.4 MB", syncStatus: "Synced" },
+    { name: "EHR_Staging_Environment_Guide.docx", version: "v1.0", size: "840 KB", syncStatus: "Synced" },
+    { name: "South_Side_Clinic_VLAN_Architecture.xlsx", version: "v4.2", size: "3.1 MB", syncStatus: "Local Only" },
+    { name: "HIPAA_Staff_Onboarding_Checklist.pdf", version: "v1.4", size: "450 KB", syncStatus: "Synced" }
+];
+</script>
+
+<script>
+// Master State Model Definition
+const appData = generateMockITData();
+
+// Init custom reports layout template
+let initialSavedReports = [
+    { id: "r1", name: "High Risk Tech Debt (All)", filters: { team: "All", quarter: "All", status: "All", source: "All", techDebt: true, isBlocker: false }, group: "team", metric: "count" },
+    { id: "r2", name: "Q1 Help Desk Zoom Intake", filters: { team: "Help Desk", quarter: "Q1", status: "All", source: "Zoom", techDebt: false, isBlocker: false }, group: "status", metric: "effort" }
+];
+if (!localStorage.getItem("ssco_saved_reports")) {
+    localStorage.setItem("ssco_saved_reports", JSON.stringify(initialSavedReports));
+}
+
+// Setup self-contained state manager
+const state = {
+    role: "Project Manager",
+    quarter: "Q1",
+    team: "All",
+    tickets: appData,
+    activeTicket: null,
+    currentTableTab: "table-master",
+    customReports: JSON.parse(localStorage.getItem("ssco_saved_reports")),
+    selectedReportId: null,
+    
+    // Sub-tab tracking inside MS M365 and Canva hub tab
+    subIntegrationTab: "sp-loop",
+    pptSlideIdx: 0,
+    pptTheme: "indigo"
+};
+
+// State change router pipeline
+function updateGlobalParam(key, val) {
+    state[key] = val;
+    updateAggregations();
+}
+
+// DOM events wrapper to support modal role and lock verification on-the-fly
+function switchTableTab(tabId) {
+    state.currentTableTab = tabId;
+    document.getElementById("tab-table-master").style.display = tabId === "table-master" ? "block" : "none";
+    document.getElementById("tab-table-reports").style.display = tabId === "table-reports" ? "block" : "none";
+    document.getElementById("tab-table-m365").style.display = tabId === "table-m365" ? "block" : "none";
+    
+    // Toggle standard header export controls depending on the active tab
+    const mExport = document.getElementById("master-export-desk");
+    if (mExport) {
+        mExport.style.display = tabId === "table-master" ? "flex" : "none";
+    }
+
+    const buttons = document.querySelectorAll(".tab-bar .tab-btn");
+    buttons.forEach(btn => {
+        if (btn.getAttribute("onclick").includes(tabId)) {
+            btn.classList.add("active");
+        } else {
+            btn.classList.remove("active");
+        }
+    });
+
+    if (tabId === "table-m365") {
+        generateLoopComponentCode();
+        renderSharePointLibrary();
+        renderPPTSlide();
+        updateCanvaPoster();
+        compileSwayNewsletter();
+    }
+}
+
+// Inner sub-tab switcher for cloud presentations & mock design studio
+function switchSubIntegrationTab(subTabId) {
+    state.subIntegrationTab = subTabId;
+    document.getElementById("sub-tab-content-sp-loop").style.display = subTabId === "sp-loop" ? "block" : "none";
+    document.getElementById("sub-tab-content-ppt-sway").style.display = subTabId === "ppt-sway" ? "block" : "none";
+    document.getElementById("sub-tab-content-canva").style.display = subTabId === "canva" ? "block" : "none";
+
+    const buttons = document.querySelectorAll(".sub-tab-bar .sub-tab-btn");
+    buttons.forEach(btn => {
+        if (btn.getAttribute("onclick").includes(subTabId)) {
+            btn.classList.add("active");
+        } else {
+            btn.classList.remove("active");
+        }
+    });
+
+    if (subTabId === "ppt-sway") {
+        renderPPTSlide();
+        compileSwayNewsletter();
+    } else if (subTabId === "canva") {
+        updateCanvaPoster();
+    }
+}
+
+function showToast(title, message) {
+    const toast = document.getElementById("governanceToast");
+    document.getElementById("toast-title").innerText = title;
+    document.getElementById("toast-message").innerText = message;
+    toast.classList.add("show");
+    setTimeout(() => {
+        toast.classList.remove("show");
+    }, 4500);
+}
+</script>
+
+<script>
+// Filter computations
+function getFilteredRecords() {
+    return state.tickets.filter(item => {
+        const teamMatch = state.team === "All" || item.team === state.team;
+        const qMatch = state.quarter === "All" || item.quarter === state.quarter;
+        return teamMatch && qMatch;
+    });
+}
+
+// Extraction helper for CSS variables to hex representation
+function getColorValue(varName) {
+    return getComputedStyle(document.documentElement).getPropertyValue(varName).trim() || "#000";
+}
+
+function updateAggregations() {
+    const records = getFilteredRecords();
+    
+    // Summary values
+    const hdCount = records.filter(t => t.type === "Help Desk Ticket").length;
+    const prjCount = records.filter(t => t.type === "Project").length;
+    const tskCount = records.filter(t => t.type === "Task").length;
+    const debtCount = records.filter(t => t.techDebt && !t.techDebtRemediation).length;
+
+    document.getElementById("stat-hd-count").innerText = hdCount;
+    document.getElementById("stat-prj-count").innerText = prjCount;
+    document.getElementById("stat-tsk-count").innerText = tskCount;
+    document.getElementById("stat-debt-count").innerText = debtCount;
+
+    // Table mapping: Roster lifecycle
+    const tableBody = document.getElementById("onboarding-table-body");
+    tableBody.innerHTML = "";
+    ROSTER_DATA.forEach(r => {
+        let badgeColor = r.status === "Active" ? "var(--positive-surface)" : r.status === "Onboarding" ? "var(--primary-container)" : "var(--negative-surface)";
+        let textColor = r.status === "Active" ? "var(--success)" : r.status === "Onboarding" ? "var(--primary)" : "var(--error)";
+        const tr = document.createElement("tr");
+        tr.style.borderBottom = "1px solid var(--stroke-default)";
+        tr.innerHTML = `
+            <td style="padding: 8px 0; font-weight: 500; color: var(--on-surface-default);">${r.name}</td>
+            <td style="padding: 8px 0; color: var(--on-surface-de-emphasis);">${r.type}</td>
+            <td style="padding: 8px 0;"><span style="background: ${badgeColor}; color: ${textColor}; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 600;">${r.status}</span></td>
+        `;
+        tableBody.appendChild(tr);
+    });
+
+    // Render Canvas Charts
+    renderBurndownPlot();
+    renderChannelDistributionPlot();
+
+    // Rebuild components
+    renderReportsGallery();
+    renderKanban(records);
+    renderGovernanceTable();
+}
+</script>
+
+<script>
+function renderKanban(records) {
+    const colTodo = document.getElementById("col-todo");
+    const colInprogress = document.getElementById("col-inprogress");
+    const colDone = document.getElementById("col-done");
+
+    colTodo.innerHTML = "";
+    colInprogress.innerHTML = "";
+    colDone.innerHTML = "";
+
+    let todoCount = 0;
+    let progressCount = 0;
+    let doneCount = 0;
+
+    const sorted = [...records].sort((a,b) => (b.isBlocker ? 1 : 0) - (a.isBlocker ? 1 : 0));
+    
+    sorted.forEach(item => {
+        const card = document.createElement("div");
+        card.style.background = "var(--surface-container-lowest)";
+        card.style.border = "1px solid var(--stroke-default)";
+        card.style.borderRadius = "var(--radius-s)";
+        card.style.padding = "8px";
+        card.style.cursor = "pointer";
+        card.style.boxShadow = "0 1px 2px rgba(0,0,0,0.05)";
+        card.style.transition = "transform 0.15s";
+        card.onclick = () => openModal(item);
+
+        let typeBadge = item.type === "Project" ? "badge-project" : item.type === "Task" ? "badge-task" : "badge-ticket";
+        let labelName = item.type === "Project" ? "PRJ" : item.type === "Task" ? "TSK" : "HD";
+
+        card.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                <span class="custom-badge ${typeBadge}">${labelName}</span>
+                <span style="font-family: var(--ff-mono); font-size: 10px; color: var(--on-surface-de-emphasis);">${item.id}</span>
+            </div>
+            <div style="font-weight: 500; font-size: 12px; color: var(--on-surface-default); text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">${item.title}</div>
+            <div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 10px; color: var(--on-surface-de-emphasis);">
+                <span>💪 ${item.effort} Effort</span>
+                <span>${item.quarter} ${item.week}</span>
+            </div>
+            ${item.isBlocker ? `<div style="margin-top: 4px; background: var(--negative-surface); color: var(--error); padding: 1px 6px; font-size: 9px; font-weight: 700; border-radius: 4px; display: inline-block;">🛑 BLOCKER</div>` : ""}
+            ${item.techDebt ? `<div style="margin-top: 4px; background: var(--tertiary-container); color: var(--tertiary); padding: 1px 6px; font-size: 9px; font-weight: 700; border-radius: 4px; display: inline-block; margin-left: 4px;">⚠️ DEBT</div>` : ""}
+        `;
+
+        if (item.status === "To Do" || item.status === "Under Architecture Review") {
+            if (todoCount < 100) colTodo.appendChild(card);
+            todoCount++;
+        } else if (item.status === "In Progress" || item.status === "Blocked") {
+            if (progressCount < 100) colInprogress.appendChild(card);
+            progressCount++;
+        } else {
+            if (doneCount < 100) colDone.appendChild(card);
+            doneCount++;
+        }
+    });
+
+    document.getElementById("count-todo").innerText = todoCount;
+    document.getElementById("count-inprogress").innerText = progressCount;
+    document.getElementById("count-done").innerText = doneCount;
+}
+
+function openModal(item) {
+    state.activeTicket = item;
+    
+    document.getElementById("modal-tkt-id").innerText = item.id;
+    document.getElementById("modal-title").value = item.title;
+    document.getElementById("modal-desc").value = item.description;
+    document.getElementById("modal-type").value = item.type;
+    document.getElementById("modal-status").value = item.status;
+    document.getElementById("modal-target-date").value = item.targetResolutionDate || "";
+    document.getElementById("modal-effort").value = item.effort;
+    document.getElementById("modal-assignee").value = item.primaryAssignee || "";
+    document.getElementById("modal-tech-debt").checked = !!item.techDebt;
+    document.getElementById("modal-remediation").value = item.techDebtRemediation || "";
+    document.getElementById("modal-solution").value = item.proposedSolution || "";
+
+    const badge = document.getElementById("modal-badge");
+    badge.className = "custom-badge " + (item.type === "Project" ? "badge-project" : item.type === "Task" ? "badge-task" : "badge-ticket");
+    badge.innerText = item.type.toUpperCase();
+
+    enforcePermissions();
+
+    document.getElementById("tktModal").classList.add("open");
+}
+
+window.openModalById = function(id) {
+    const item = state.tickets.find(t => t.id === id);
+    if (item) {
+        openModal(item);
+    }
+}
+
+function enforcePermissions() {
+    const role = state.role;
+    const allowedFields = PERMISSIONS[role] || [];
+    const statusVal = document.getElementById("modal-status").value;
+
+    const fields = [
+        { id: "modal-title", key: "title" },
+        { id: "modal-desc", key: "desc" },
+        { id: "modal-type", key: "type" },
+        { id: "modal-status", key: "status" },
+        { id: "modal-target-date", key: "target-date" },
+        { id: "modal-effort", key: "effort" },
+        { id: "modal-assignee", key: "assignee" },
+        { id: "modal-tech-debt", key: "tech-debt" },
+        { id: "modal-remediation", key: "remediation" },
+        { id: "modal-solution", key: "solution" }
+    ];
+
+    let isArchLocked = statusVal === "Under Architecture Review";
+    document.getElementById("modal-lock-alert").style.display = isArchLocked ? "flex" : "none";
+
+    fields.forEach(f => {
+        const el = document.getElementById(f.id);
+        const permAllowed = allowedFields.includes(f.key);
+        
+        let isFieldArchBlocked = isArchLocked && (f.key === "assignee" || f.key === "target-date");
+
+        if (permAllowed && !isFieldArchBlocked) {
+            el.disabled = false;
+            el.className = "field-editable";
+            el.style.background = "var(--surface)";
+            el.style.border = "1px solid var(--outline-variant)";
+            el.style.color = "var(--on-surface-default)";
+        } else {
+            el.disabled = true;
+            el.className = "field-readonly";
+            el.style.background = "var(--surface-container)";
+            el.style.border = "1px solid var(--stroke-default)";
+            el.style.color = "var(--on-surface-de-emphasis)";
+        }
+    });
+}
+
+document.getElementById("modal-status").onchange = enforcePermissions;
+
+function closeModal() {
+    document.getElementById("tktModal").classList.remove("open");
+    state.activeTicket = null;
+}
+
+document.getElementById("btn-save-modal").onclick = function() {
+    if (!state.activeTicket) return;
+
+    const statusVal = document.getElementById("modal-status").value;
+    const isTechDebt = document.getElementById("modal-tech-debt").checked;
+    const remediationPlan = document.getElementById("modal-remediation").value.trim();
+
+    if (statusVal === "Done" && isTechDebt && !remediationPlan) {
+        showToast("🚨 Governance Blocked", "Cannot complete. A Tech Debt Remediation Plan is strictly required.");
+        return;
+    }
+
+    const updated = {
+        ...state.activeTicket,
+        title: document.getElementById("modal-title").value,
+        description: document.getElementById("modal-desc").value,
+        type: document.getElementById("modal-type").value,
+        status: statusVal,
+        targetResolutionDate: document.getElementById("modal-target-date").value,
+        effort: parseInt(document.getElementById("modal-effort").value) || 0,
+        primaryAssignee: document.getElementById("modal-assignee").value,
+        techDebt: isTechDebt,
+        techDebtRemediation: remediationPlan,
+        proposedSolution: document.getElementById("modal-solution").value
+    };
+
+    const idx = state.tickets.findIndex(t => t.id === state.activeTicket.id);
+    if (idx !== -1) {
+        state.tickets[idx] = updated;
+        updateAggregations();
+    }
+
+    closeModal();
+};
+</script>
+
+<script>
+// Native HTML Data Table Rendering
+function renderGovernanceTable() {
+    const container = document.getElementById("governanceTable");
+    if (!container) return;
+
+    const records = getFilteredRecords().slice(0, 150); 
+    
+    let html = `
+        <table style="width: 100%; border-collapse: collapse; font-size: 13px; text-align: left;">
+            <thead>
+                <tr style="border-bottom: 2px solid var(--stroke-default); background: var(--surface-container-high); color: var(--on-surface-de-emphasis);">
+                    <th style="padding: 10px 12px; font-weight: 600;">ID</th>
+                    <th style="padding: 10px 12px; font-weight: 600;">Operational Title/Summary</th>
+                    <th style="padding: 10px 12px; font-weight: 600;">Team Assignee</th>
+                    <th style="padding: 10px 12px; font-weight: 600;">Status State</th>
+                    <th style="padding: 10px 12px; font-weight: 600;">Effort</th>
+                    <th style="padding: 10px 12px; font-weight: 600;">Tech Debt</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+
+    records.forEach(row => {
+        let typeClass = row.type === 'Project' ? 'badge-project' : row.type === 'Task' ? 'badge-task' : 'badge-ticket';
+        let typeShort = row.type === 'Project' ? 'PRJ' : row.type === 'Task' ? 'TSK' : 'HD';
+        let statusColor = row.status === "Done" ? "var(--success)" : row.status === "Blocked" ? "var(--error)" : "var(--primary)";
+        let statusBg = row.status === "Done" ? "var(--positive-surface)" : row.status === "Blocked" ? "var(--negative-surface)" : "var(--primary-container)";
+        
+        let techDebtCol = row.techDebt ? `<span style="color:var(--warning); font-weight:700;">⚠️ FLAG</span>` : `<span style="color:var(--on-surface-de-emphasis); opacity:0.35;">None</span>`;
+
+        html += `
+            <tr onclick="openModalById('${row.id}')" style="border-bottom: 1px solid var(--stroke-default); cursor: pointer; transition: background 0.15s;" onmouseover="this.style.background='var(--surface-container-low)'" onmouseout="this.style.background='transparent'">
+                <td style="padding: 10px 12px; font-family: var(--ff-mono); font-weight: 500; color: var(--on-surface-default);">${row.id}</td>
+                <td style="padding: 10px 12px;">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span class="custom-badge ${typeClass}">${typeShort}</span>
+                        <span style="color:var(--on-surface-default); font-weight:500;">${row.title}</span>
+                    </div>
+                </td>
+                <td style="padding: 10px 12px; color: var(--on-surface-de-emphasis);">${row.team}</td>
+                <td style="padding: 10px 12px;">
+                    <span style="background:${statusBg}; color:${statusColor}; padding:3px 8px; border-radius:10px; font-weight:600; font-size:11px;">${row.status}</span>
+                </td>
+                <td style="padding: 10px 12px; font-family: var(--ff-mono); font-weight: 600;">${row.effort}</td>
+                <td style="padding: 10px 12px;">${techDebtCol}</td>
+            </tr>
+        `;
+    });
+
+    html += `
+            </tbody>
+        </table>
+    `;
+    
+    container.innerHTML = html;
+}
+
+// Dynamic Burndown Plot Execution
+function renderBurndownPlot() {
+    const container = document.getElementById("burndown");
+    if (!container) return;
+    container.innerHTML = "";
+    
+    const records = getFilteredRecords();
+    if (records.length === 0) return;
+
+    const width = container.clientWidth || 350;
+
+    const weekEfforts = Array.from({ length: 12 }, (_, i) => {
+        const weekIdx = i + 1;
+        const remaining = records.filter(item => {
+            const doneInWeek = item.status === "Done" && parseInt(item.week?.replace("W", "")) <= (weekIdx * 4);
+            return !doneInWeek;
+        }).reduce((acc, curr) => acc + curr.effort, 0);
+
+        const totalEffort = records.reduce((acc, curr) => acc + curr.effort, 0);
+        const ideal = Math.max(0, totalEffort - (totalEffort / 12) * weekIdx);
+
+        return [
+            { week: weekIdx, value: remaining, type: "Actual Remaining" },
+            { week: weekIdx, value: Math.round(ideal), type: "Ideal Path" }
+        ];
+    }).flat();
+
+    const plot = Plot.plot({
+        width: width,
+        height: 250,
+        style: {
+            background: "transparent",
+            fontFamily: "var(--ff-sans)"
+        },
+        color: {
+            domain: ["Actual Remaining", "Ideal Path"],
+            range: [getColorValue("--primary"), getColorValue("--chart-3")]
+        },
+        x: { label: "Operational Timeline (Weeks)", domain: [1, 12] },
+        y: { label: "Remaining Effort Points", grid: true },
+        marks: [
+            Plot.areaY(weekEfforts, {
+                x: "week",
+                y: "value",
+                fill: "type",
+                opacity: 0.08,
+                filter: d => d.type === "Ideal Path"
+            }),
+            Plot.lineY(weekEfforts, {
+                x: "week",
+                y: "value",
+                stroke: "type",
+                strokeWidth: 3,
+                marker: "circle"
+            })
+        ]
+    });
+    
+    container.appendChild(plot);
+}
+
+// Dynamic Channel Distribution Plot Execution
+function renderChannelDistributionPlot() {
+    const container = document.getElementById("channelDistribution");
+    if (!container) return;
+    container.innerHTML = "";
+    
+    const records = getFilteredRecords();
+    const width = container.clientWidth || 350;
+
+    const map = {};
+    SOURCES.forEach(s => map[s] = 0);
+    
+    records.forEach(r => {
+        if (map[r.source] !== undefined) map[r.source]++;
+    });
+
+    const plotData = Object.entries(map).map(([channel, count]) => ({ channel, count }));
+
+    const plot = Plot.plot({
+        width: width,
+        height: 250,
+        style: {
+            background: "transparent",
+            fontFamily: "var(--ff-sans)"
+        },
+        x: { label: "Volume (Count of Entries)", grid: true },
+        y: { label: "Intake Channel Source", domain: SOURCES },
+        color: {
+            domain: SOURCES,
+            range: [getColorValue("--primary"), getColorValue("--chart-2"), getColorValue("--chart-3"), getColorValue("--chart-5")]
+        },
+        marks: [
+            Plot.barX(plotData, {
+                x: "count",
+                y: "channel",
+                fill: "channel",
+                rx: 4
+            }),
+            Plot.text(plotData, {
+                x: "count",
+                y: "channel",
+                text: d => d.count.toString(),
+                dx: 12,
+                fontFamily: "var(--ff-mono)",
+                fontWeight: "bold",
+                fill: "var(--on-surface-default)"
+            })
+        ]
+    });
+
+    container.appendChild(plot);
+}
+</script>
+
+<script>
+// Reports configuration and gallery pipeline
+function renderReportsGallery() {
+    const grid = document.getElementById("saved-reports-grid");
+    if (!grid) return;
+    grid.innerHTML = "";
+
+    state.customReports.forEach(rep => {
+        const card = document.createElement("div");
+        card.style.background = "var(--surface-container)";
+        card.style.border = "1px solid var(--outline-variant)";
+        card.style.borderRadius = "var(--radius-s)";
+        card.style.padding = "10px";
+        card.style.cursor = "pointer";
+        card.style.position = "relative";
+        card.style.transition = "all 0.15s";
+        card.style.display = "flex";
+        card.style.flexDirection = "column";
+        card.style.justifyContent = "space-between";
+        card.style.minHeight = "80px";
+
+        if (state.selectedReportId === rep.id) {
+            card.style.border = "2px solid var(--primary)";
+            card.style.background = "var(--primary-container)";
+        }
+
+        const filterSummary = `${rep.filters.team} • ${rep.filters.quarter} • ${rep.filters.source}`;
+
+        card.innerHTML = `
+            <div onclick="loadCustomReport('${rep.id}')">
+                <div style="font-weight: 600; font-size: 12px; color: var(--on-surface-default); margin-right: 18px; text-overflow:ellipsis; overflow:hidden;">${rep.name}</div>
+                <div style="font-size: 10px; color: var(--on-surface-de-emphasis); margin-top: 4px;">${filterSummary}</div>
+            </div>
+            <div style="display:flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+                <span style="font-size: 9px; text-transform: uppercase; background: var(--surface-container-highest); padding: 1px 4px; border-radius: 4px; font-weight:700;">${rep.group === "None" ? "List" : "Group: " + rep.group}</span>
+                <button onclick="deleteCustomReport(event, '${rep.id}')" style="background:transparent; border:none; cursor:pointer; color:var(--error); display:flex; align-items:center;"><span class="material-icons" style="font-size: 14px;">delete</span></button>
+            </div>
+        `;
+        grid.appendChild(card);
+    });
+}
+
+const btnSaveReport = document.getElementById("btn-save-report");
+if (btnSaveReport) {
+    btnSaveReport.onclick = function() {
+        const name = document.getElementById("custom-rep-name").value.trim() || "My Custom Report";
+        const team = document.getElementById("custom-rep-team").value;
+        const quarter = document.getElementById("custom-rep-quarter").value;
+        const status = document.getElementById("custom-rep-status").value;
+        const source = document.getElementById("custom-rep-source").value;
+        const techDebtOnly = document.getElementById("custom-rep-debt").checked;
+        const blockersOnly = document.getElementById("custom-rep-blocker").checked;
+        const group = document.getElementById("custom-rep-group").value;
+        const metric = document.getElementById("custom-rep-metric").value;
+
+        const newReport = {
+            id: "rep_" + Date.now(),
+            name,
+            filters: { team, quarter, status, source, techDebt: techDebtOnly, isBlocker: blockersOnly },
+            group,
+            metric
+        };
+
+        state.customReports.push(newReport);
+        localStorage.setItem("ssco_saved_reports", JSON.stringify(state.customReports));
+        state.selectedReportId = newReport.id;
+
+        renderReportsGallery();
+        renderCustomReportResult(newReport);
+    };
+}
+
+window.deleteCustomReport = function(event, id) {
+    event.stopPropagation();
+    state.customReports = state.customReports.filter(r => r.id !== id);
+    localStorage.setItem("ssco_saved_reports", JSON.stringify(state.customReports));
+    if (state.selectedReportId === id) {
+        state.selectedReportId = null;
+        document.getElementById("custom-report-output").innerHTML = `<p style="color: var(--on-surface-de-emphasis); text-align: center; margin: 40px 0;">Configure filters on the left and click "Save & Render Report" or load a saved layout.</p>`;
+    }
+    renderReportsGallery();
+}
+
+window.loadCustomReport = function(id) {
+    state.selectedReportId = id;
+    renderReportsGallery();
+    const rep = state.customReports.find(r => r.id === id);
+    if (rep) {
+        renderCustomReportResult(rep);
+    }
+}
+
+function renderCustomReportResult(report) {
+    const output = document.getElementById("custom-report-output");
+    if (!output) return;
+    output.innerHTML = "";
+
+    let matched = state.tickets.filter(item => {
+        if (report.filters.team !== "All" && item.team !== report.filters.team) return false;
+        if (report.filters.quarter !== "All" && item.quarter !== report.filters.quarter) return false;
+        if (report.filters.status !== "All" && item.status !== report.filters.status) return false;
+        if (report.filters.source !== "All" && item.source !== report.filters.source) return false;
+        if (report.filters.techDebt && !item.techDebt) return false;
+        if (report.filters.isBlocker && !item.isBlocker) return false;
+        return true;
+    });
+
+    if (matched.length === 0) {
+        output.innerHTML = `<p style="color:var(--error); text-align:center; margin:30px 0; font-weight:600;">⚠️ No matching IT records found for this custom query.</p>`;
+        return;
+    }
+
+    if (report.group === "None") {
+        output.innerHTML = `
+            <div style="font-size:12px; margin-bottom:8px; font-weight:600; color:var(--primary);">Matched Records: ${matched.length} rows found</div>
+            <div style="max-height: 200px; overflow-y: auto;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 11px;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--stroke-default); text-align:left; color: var(--on-surface-de-emphasis);">
+                            <th style="padding: 4px;">ID</th>
+                            <th style="padding: 4px;">Title</th>
+                            <th style="padding: 4px;">Team</th>
+                            <th style="padding: 4px;">Effort</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${matched.slice(0, 50).map(m => `
+                            <tr style="border-bottom: 1px solid var(--surface-container-high);">
+                                <td style="padding: 4px; font-family:var(--ff-mono);">${m.id}</td>
+                                <td style="padding: 4px; font-weight:500;">${m.title}</td>
+                                <td style="padding: 4px;">${m.team}</td>
+                                <td style="padding: 4px;">${m.effort}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    } else {
+        const groups = {};
+        matched.forEach(item => {
+            const key = item[report.group] || "Unassigned";
+            if (!groups[key]) groups[key] = [];
+            groups[key].push(item);
+        });
+
+        const aggregatedData = Object.entries(groups).map(([groupName, items]) => {
+            const value = report.metric === "effort" ? items.reduce((sum, i) => sum + i.effort, 0) : items.length;
+            return { groupName, value };
+        });
+
+        output.innerHTML = `
+            <div style="font-size:12px; margin-bottom:8px; font-weight:600; color:var(--primary);">Grouped Analysis Matrix (${report.metric.toUpperCase()})</div>
+            <table style="width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 12px;">
+                <thead>
+                    <tr style="border-bottom: 1px solid var(--stroke-default); text-align:left; color: var(--on-surface-de-emphasis);">
+                        <th style="padding: 4px;">Category Group (${report.group})</th>
+                        <th style="padding: 4px; text-align: right;">Calculated Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${aggregatedData.map(row => `
+                        <tr style="border-bottom: 1px solid var(--surface-container-high);">
+                            <td style="padding: 6px; font-weight:600; color:var(--on-surface-default);">${row.groupName}</td>
+                            <td style="padding: 6px; text-align: right; font-family:var(--ff-mono); font-weight:bold; color:var(--primary);">${row.value}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        `;
+    }
+}
+</script>
+
+<script>
+// Excel and PDF Exporting Engines
+window.exportToExcel = function(dataType) {
+    let dataToExport = [];
+    let fileName = "";
+    
+    if (dataType === 'master') {
+        dataToExport = getFilteredRecords();
+        fileName = `SSHCO_IT_Master_Records_${state.quarter}.csv`;
+    } else if (dataType === 'custom') {
+        if (!state.selectedReportId) {
+            showToast("Export Error", "Please save or select a custom report first!");
+            return;
+        }
+        const report = state.customReports.find(r => r.id === state.selectedReportId);
+        dataToExport = state.tickets.filter(item => {
+            if (report.filters.team !== "All" && item.team !== report.filters.team) return false;
+            if (report.filters.quarter !== "All" && item.quarter !== report.filters.quarter) return false;
+            if (report.filters.status !== "All" && item.status !== report.filters.status) return false;
+            if (report.filters.source !== "All" && item.source !== report.filters.source) return false;
+            if (report.filters.techDebt && !item.techDebt) return false;
+            if (report.filters.isBlocker && !item.isBlocker) return false;
+            return true;
+        });
+        fileName = `SSHCO_Custom_Report_${report.name.replace(/\s+/g, '_')}.csv`;
+    }
+
+    if (dataToExport.length === 0) {
+        showToast("Export Error", "No data available to export.");
+        return;
+    }
+
+    // Escape delimiters inside strings to prevent format bleeding inside standard sheet readers
+    const escapeCSVString = (val) => {
+        if (!val) return '""';
+        return `"${val.toString().replace(/"/g, '""')}"`;
+    };
+
+    const headers = ["ID", "Title", "Type", "Status", "Team", "Quarter", "Week", "Effort", "Source", "Is Blocker", "Tech Debt", "Tech Debt Remediation", "Proposed Solution"];
+    const csvRows = [headers.join(",")];
+
+    dataToExport.forEach(item => {
+        const values = [
+            item.id,
+            escapeCSVString(item.title),
+            escapeCSVString(item.type),
+            escapeCSVString(item.status),
+            escapeCSVString(item.team),
+            escapeCSVString(item.quarter),
+            escapeCSVString(item.week),
+            item.effort,
+            escapeCSVString(item.source),
+            item.isBlocker ? "Yes" : "No",
+            item.techDebt ? "Yes" : "No",
+            escapeCSVString(item.techDebtRemediation || ""),
+            escapeCSVString(item.proposedSolution || "")
+        ];
+        csvRows.push(values.join(","));
+    });
+
+    const csvContent = "data:text/csv;charset=utf-8," + csvRows.join("\n");
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", fileName);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showToast("Excel Export Complete", `Downloaded ${dataToExport.length} rows as CSV.`);
+}
+
+window.exportToPDF = function(dataType) {
+    const { jsPDF } = window.jspdf;
+    // Standard Landscape layout to capture horizontal tables without scaling truncation
+    const doc = new jsPDF({ orientation: 'landscape' });
+    
+    let dataToExport = [];
+    let reportTitle = "";
+    let fileName = "";
+    
+    if (dataType === 'master') {
+        dataToExport = getFilteredRecords().slice(0, 50); // limit to protect client-side memory
+        reportTitle = `SSHCO IT Operational Status - Master View (${state.quarter})`;
+        fileName = `SSHCO_IT_Master_Report_${state.quarter}.pdf`;
+    } else if (dataType === 'custom') {
+        if (!state.selectedReportId) {
+            showToast("Export Error", "Please save or select a custom report first!");
+            return;
+        }
+        const report = state.customReports.find(r => r.id === state.selectedReportId);
+        dataToExport = state.tickets.filter(item => {
+            if (report.filters.team !== "All" && item.team !== report.filters.team) return false;
+            if (report.filters.quarter !== "All" && item.quarter !== report.filters.quarter) return false;
+            if (report.filters.status !== "All" && item.status !== report.filters.status) return false;
+            if (report.filters.source !== "All" && item.source !== report.filters.source) return false;
+            if (report.filters.techDebt && !item.techDebt) return false;
+            if (report.filters.isBlocker && !item.isBlocker) return false;
+            return true;
+        }).slice(0, 50);
+        reportTitle = `SSHCO Custom Report: ${report.name}`;
+        fileName = `SSHCO_IT_Custom_Report_${report.name.replace(/\s+/g, '_')}.pdf`;
+    }
+
+    if (dataToExport.length === 0) {
+        showToast("Export Error", "No data available to export to PDF.");
+        return;
+    }
+
+    // 1. Draw elegant executive primary header block
+    doc.setFillColor(11, 87, 208); // Primary SSHCO blue
+    doc.rect(0, 0, 297, 30, 'F');
+    
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(15);
+    doc.setFont("helvetica", "bold");
+    doc.text("SOUTH SIDE HEALTHY COMMUNITY ORGANIZATION", 14, 13);
+    
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "normal");
+    doc.text("IT Status, Governance, & Performance Matrix Report", 14, 21);
+
+    // 2. Draw subtitle parameters block
+    doc.setTextColor(40, 40, 40);
+    doc.setFontSize(12);
+    doc.setFont("helvetica", "bold");
+    doc.text(reportTitle, 14, 40);
+    
+    doc.setFontSize(8.5);
+    doc.setFont("helvetica", "normal");
+    doc.text(`Generated: ${new Date().toLocaleString()} | Active Filters: Scope: ${state.team} / Period: ${state.quarter}`, 14, 46);
+
+    // 3. Compile tabular body values
+    const body = dataToExport.map(item => [
+        item.id,
+        item.title,
+        item.type,
+        item.team,
+        item.status,
+        `${item.effort} pts`,
+        item.techDebt ? "Yes" : "No",
+        item.isBlocker ? "Yes" : "No"
+    ]);
+
+    // 4. Render customized styled auto-table layout
+    doc.autoTable({
+        startY: 52,
+        head: [['ID', 'Operational Title/Summary', 'Item Type', 'Resource Team', 'Status State', 'Effort', 'Tech Debt', 'Blocker']],
+        body: body,
+        theme: 'striped',
+        headStyles: { fillColor: [11, 87, 208], fontStyle: 'bold' },
+        alternateRowStyles: { fillColor: [240, 244, 249] },
+        margin: { top: 52, left: 14, right: 14 },
+        styles: { fontSize: 8, font: 'helvetica' },
+        columnStyles: {
+            1: { cellWidth: 90 } // Allots wider space for titles
+        }
+    });
+
+    doc.save(fileName);
+    showToast("PDF Export Complete", `Downloaded PDF containing ${dataToExport.length} formatted items.`);
+}
+</script>
+
+<script>
+// SharePoint & Loop integrations
+window.triggerSharePointSync = function() {
+    const siteUrl = document.getElementById("sp-site-url").value.trim();
+    const listName = document.getElementById("sp-list-name").value;
+    const scope = document.getElementById("sp-map-scope").value;
+    const pBar = document.getElementById("sp-sync-bar");
+    const pFill = document.getElementById("sp-sync-bar-fill");
+    const statusText = document.getElementById("sp-sync-status");
+
+    if (!siteUrl) {
+        showToast("SharePoint Error", "A valid SharePoint site URL is required.");
+        return;
+    }
+
+    const recordVolume = scope === "all" ? 1050 : getFilteredRecords().length;
+
+    pBar.style.display = "block";
+    statusText.innerText = "Connecting to M365 Authentication Nodes...";
+    pFill.style.width = "0%";
+
+    setTimeout(() => {
+        pFill.style.width = "25%";
+        statusText.innerText = `Connected! Authenticating SSHCO Tenant credentials...`;
+        
+        setTimeout(() => {
+            pFill.style.width = "55%";
+            statusText.innerText = `Mapping schema fields. Transferring ${recordVolume} rows...`;
+            
+            setTimeout(() => {
+                pFill.style.width = "85%";
+                statusText.innerText = `Verifying transactional commits on SharePoint List "${listName}"...`;
+                
+                setTimeout(() => {
+                    pFill.style.width = "100%";
+                    statusText.innerText = `Sync complete! Successfully updated ${recordVolume} items in SharePoint.`;
+                    showToast("SharePoint Synced", `Pushed data mapping package successfully to SharePoint List: ${listName}.`);
+                    
+                    setTimeout(() => {
+                        pBar.style.display = "none";
+                        pFill.style.width = "0%";
+                    }, 5000);
+                }, 1000);
+            }, 1200);
+        }, 1000);
+    }, 800);
+}
+
+window.renderSharePointLibrary = function() {
+    const libContainer = document.getElementById("sp-document-library");
+    if (!libContainer) return;
+    libContainer.innerHTML = "";
+
+    SP_DOCS.forEach((doc, idx) => {
+        const isSynced = doc.syncStatus === "Synced";
+        const icon = isSynced ? "cloud_done" : "cloud_queue";
+        const color = isSynced ? "var(--success)" : "var(--outline)";
+        const buttonText = isSynced ? "Re-sync" : "Sync Cloud";
+
+        const div = document.createElement("div");
+        div.className = "sp-file-row";
+        div.innerHTML = `
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="material-icons" style="color: #107c41; font-size: 18px;">insert_drive_file</span>
+                <div>
+                    <div style="font-weight: 500; color: var(--on-surface-default);">${doc.name}</div>
+                    <div style="font-size: 10px; color: var(--on-surface-de-emphasis);">${doc.version} • ${doc.size}</div>
+                </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="material-icons" style="font-size: 16px; color: ${color};" title="${doc.syncStatus}">${icon}</span>
+                <button onclick="syncIndividualFile(${idx})" style="background: var(--surface-container-high); border: 1px solid var(--stroke-default); padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 600; cursor: pointer; color: var(--on-surface-default);">
+                    ${buttonText}
+                </button>
+            </div>
+        `;
+        libContainer.appendChild(div);
+    });
+}
+
+window.syncIndividualFile = function(index) {
+    const doc = SP_DOCS[index];
+    if (!doc) return;
+
+    doc.syncStatus = "Staging...";
+    renderSharePointLibrary();
+
+    setTimeout(() => {
+        doc.syncStatus = "Synced";
+        doc.version = "v" + (parseFloat(doc.version.replace("v", "")) + 0.1).toFixed(1);
+        renderSharePointLibrary();
+        showToast("File Synced", `Successfully uploaded/updated ${doc.name} to SharePoint Document Library.`);
+    }, 1500);
+}
+
+window.triggerUploadMockFile = function() {
+    const names = [
+        "SSHCO_Clinic_Site_Inspection_Logs.xlsx",
+        "EHR_User_Identity_Federation.pdf",
+        "SSHCO_Cybersecurity_Incident_Recovery.docx",
+        "Community_Health_Worker_Provisioning_Runbook.pdf"
+    ];
+    const newName = names[Math.floor(Math.random() * names.length)];
+    
+    if (SP_DOCS.some(d => d.name === newName)) {
+        showToast("Library Update", "SOP File draft version already exists in local stage.");
+        return;
+    }
+
+    SP_DOCS.push({
+        name: newName,
+        version: "v1.0",
+        size: Math.floor(Math.random() * 2000 + 200) + " KB",
+        syncStatus: "Local Only"
+    });
+
+    renderSharePointLibrary();
+    showToast("Document Staged", `Document "${newName}" was created. Click "Sync Cloud" to push to SharePoint.`);
+}
+
+window.generateLoopComponentCode = function() {
+    const compType = document.getElementById("loop-component-type").value;
+    const txtArea = document.getElementById("loop-embed-code");
+    const activeQuarter = state.quarter;
+    const activeTeam = state.team;
+
+    let schema = "";
+    if (compType === "metrics") {
+        schema = `<!-- MS Loop Component: SSHCO IT Operational Progress [Quarter: ${activeQuarter}] -->\n` + 
+                 `<div data-loop-component="ssco-burndown" data-version="2026.1" data-sync-mode="realtime">\n` +
+                 `  <div class="loop-live-header">SSHCO Burndown Matrix (${activeQuarter})</div>\n` +
+                 `  <fluid-table-view src="https://sshco.sharepoint.com/sites/IT-Ops/FluidData">\n` +
+                 `    <parameter key="team" value="${activeTeam}" />\n` +
+                 `    <parameter key="metric" value="effort-points-burndown" />\n` +
+                 `  </fluid-table-view>\n` +
+                 `</div>`;
+    } else if (compType === "blockers") {
+        schema = `<!-- MS Loop Component: SSHCO Blockers & Tech Debt Grid -->\n` +
+                 `<div data-loop-component="ssco-blockers" data-version="2026.1" data-security="hipaa-compliant">\n` +
+                 `  <fluid-governance-lock gate="tech-debt" lock-state="strict" />\n` +
+                 `  <fluid-live-data-grid src="https://sshco.sharepoint.com/sites/IT-Ops/ActiveBlockers">\n` +
+                 `    <filter condition="isBlocker == true || techDebt == true" />\n` +
+                 `  </fluid-live-data-grid>\n` +
+                 `</div>`;
+    } else {
+        schema = `<!-- MS Loop Live Chart: Intake Channel Metrics -->\n` +
+                 `<div data-loop-component="ssco-intake-chart" data-version="2026.2">\n` +
+                 `  <fluid-chart-card type="horizontal-bar" sync-interval="5000ms">\n` +
+                 `    <datasource route="sshco/api/intake/channels" />\n   </fluid-chart-card>\n` +
+                 `</div>`;
+    }
+
+    if (txtArea) txtArea.value = schema;
+}
+
+window.copyLoopEmbedCode = function() {
+    const txtArea = document.getElementById("loop-embed-code");
+    if (!txtArea) return;
+    
+    txtArea.select();
+    txtArea.setSelectionRange(0, 99999);
+
+    try {
+        const successful = document.execCommand('copy');
+        if (successful) {
+            showToast("Copied!", "Microsoft Loop Component integration schema copied to clipboard.");
+        } else {
+            showToast("Copy Failed", "Please manually copy the schema text block.");
+        }
+    } catch (err) {
+        showToast("Copy Failed", "Please manually copy the schema text block.");
+    }
+}
+
+// Sandbox background typing
+const COLLAB_SENTENCES = [
+    "Sarah Jenkins (PM): Double checking our HIPAA laptop configurations target dates. We need these finalized for Q1 deployment.",
+    "Dr. Elara Vance (SA): Staging active directory SSO profiles now. The EHR systems require security review keys.",
+    "Sarah Jenkins (PM): Agreed, I've flagged that block. Let's make sure our Help Desk team is briefed on the clinic router deployments.",
+    "Dr. Elara Vance (SA): Just ran a security scan. No credential caching leaks detected on the local switches.",
+    "Sarah Jenkins (PM): Excellent work. I'm updating the SOP document right now on SharePoint Document Library.",
+    "Dr. Elara Vance (SA): Added remediation script mapping rules to the database. We are clean to proceed with testing."
+];
+
+let sentenceIdx = 0;
+let typersName = document.getElementById("loop-typer-name");
+let loopTextBox = document.getElementById("loop-collab-textarea");
+let saveIndicator = document.getElementById("loop-save-indicator");
+
+function startSimulatedLoopAuthors() {
+    setInterval(() => {
+        if (state.currentTableTab !== "table-m365" || !loopTextBox) return;
+        
+        const charName = sentenceIdx % 2 === 0 ? "Sarah Jenkins (PM)" : "Dr. Elara Vance (SA)";
+        if (typersName) {
+            typersName.innerText = `${charName} is typing comments...`;
+        }
+
+        setTimeout(() => {
+            if (!loopTextBox) return;
+            const appendText = COLLAB_SENTENCES[sentenceIdx % COLLAB_SENTENCES.length];
+            
+            loopTextBox.value += (loopTextBox.value ? "\n\n" : "") + "📍 " + appendText;
+            
+            if (saveIndicator) {
+                saveIndicator.innerText = `Saved to MS Loop just now by ${charName}`;
+                saveIndicator.style.color = "#107c41";
+            }
+            if (typersName) {
+                typersName.innerText = "Workspace Synced";
+            }
+            
+            setTimeout(() => {
+                if (saveIndicator) {
+                    saveIndicator.innerText = "Synced with M365 Cloud";
+                    saveIndicator.style.color = "var(--on-surface-de-emphasis)";
+                }
+            }, 3000);
+
+            sentenceIdx++;
+            loopTextBox.scrollTop = loopTextBox.scrollHeight;
+        }, 1200);
+
+    }, 14000);
+}
+
+window.handleUserLoopTyping = function() {
+    if (typersName) {
+        typersName.innerText = "You are typing collaborative comments...";
+    }
+    if (saveIndicator) {
+        saveIndicator.innerText = "Saving draft comments to Loop Page...";
+        saveIndicator.style.color = "#d83b01";
+    }
+
+    clearTimeout(window.userTypingTimer);
+    window.userTypingTimer = setTimeout(() => {
+        if (typersName) typersName.innerText = "All local edits saved";
+        if (saveIndicator) {
+            saveIndicator.innerText = "Synced with M365 Cloud";
+            saveIndicator.style.color = "var(--on-surface-de-emphasis)";
+        }
+    }, 1500);
+}
+</script>
+
+<script>
+/* ==========================================================================
+   PowerPoint Slide Simulator Code Logic
+   ========================================================================== */
+const PPT_SLIDES = [
+    {
+        title: "Q1 IT Health Operational Summary",
+        subtitle: "Executive status overview mapped against safety-net parameters.",
+        render: function(container) {
+            const records = getFilteredRecords();
+            const total = records.length;
+            const completed = records.filter(t => t.status === "Done").length;
+            const rate = total > 0 ? ((completed / total) * 100).toFixed(0) : "0";
+
+            container.innerHTML = `
+                <div class="grid grid-cols-3 gap-4" style="margin-top: 12px;">
+                    <div style="background: rgba(255,255,255,0.1); border-radius: var(--radius-s); padding: 12px; text-align: center;">
+                        <span style="font-size: 10px; text-transform: uppercase; opacity: 0.8;">Total Scope</span>
+                        <div style="font-size: 24px; font-weight: 700; margin-top: 4px;">${total} Items</div>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.1); border-radius: var(--radius-s); padding: 12px; text-align: center;">
+                        <span style="font-size: 10px; text-transform: uppercase; opacity: 0.8;">Completed</span>
+                        <div style="font-size: 24px; font-weight: 700; margin-top: 4px; color: #44c265;">${completed} Done</div>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.1); border-radius: var(--radius-s); padding: 12px; text-align: center;">
+                        <span style="font-size: 10px; text-transform: uppercase; opacity: 0.8;">Burn Rate</span>
+                        <div style="font-size: 24px; font-weight: 700; margin-top: 4px; color: #eaa937;">${rate}% Ratio</div>
+                    </div>
+                </div>
+                <div style="margin-top: 16px; font-size: 11px; color: rgba(255,255,255,0.85); line-height: 1.5;">
+                    📍 Strategic Note: Critical EHR integrations have achieved standard triage parameters. Help Desk tickets are routing stably through automated intake channels.
+                </div>
+            `;
+        }
+    },
+    {
+        title: "Intake Channel Vulnerability Profile",
+        subtitle: "Analyzing which communication conduits drive team bottleneck overhead.",
+        render: function(container) {
+            const records = getFilteredRecords();
+            const emailCount = records.filter(t => t.source === "Email").length;
+            const teamsCount = records.filter(t => t.source === "Teams").length;
+            const zoomCount = records.filter(t => t.source === "Zoom").length;
+            const ticketCount = records.filter(t => t.source === "Ticketing System").length;
+
+            container.innerHTML = `
+                <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px; font-size: 12px;">
+                    <div>
+                        <div style="display:flex; justify-content: space-between; margin-bottom: 2px;">
+                            <span>🎟️ Ticketing System (Standard Portal)</span>
+                            <span style="font-weight: 700;">${ticketCount} Tasks</span>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.15); height: 8px; border-radius: 4px; overflow: hidden;">
+                            <div style="background: #ffffff; width: ${Math.min(100, (ticketCount / records.length) * 100)}%; height: 100%;"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div style="display:flex; justify-content: space-between; margin-bottom: 2px;">
+                            <span>💬 Microsoft Teams Chat Logs</span>
+                            <span style="font-weight: 700;">${teamsCount} Tasks</span>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.15); height: 8px; border-radius: 4px; overflow: hidden;">
+                            <div style="background: #ffffff; width: ${Math.min(100, (teamsCount / records.length) * 100)}%; height: 100%;"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div style="display:flex; justify-content: space-between; margin-bottom: 2px;">
+                            <span>📬 Email Requests</span>
+                            <span style="font-weight: 700;">${emailCount} Tasks</span>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.15); height: 8px; border-radius: 4px; overflow: hidden;">
+                            <div style="background: #ffffff; width: ${Math.min(100, (emailCount / records.length) * 100)}%; height: 100%;"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+    },
+    {
+        title: "Active Technical Debt & Compliance Risk",
+        subtitle: "High priority compliance milestones under active Solution Architect review.",
+        render: function(container) {
+            const records = getFilteredRecords();
+            const blockers = records.filter(t => t.isBlocker).slice(0, 3);
+
+            let blockersList = blockers.map(b => {
+                return `
+                    <div style="background: rgba(255,255,255,0.1); border-left: 3px solid #ff878f; padding: 6px 12px; border-radius: 4px; font-size: 11px; margin-bottom: 6px;">
+                        <strong>${b.id}</strong>: ${b.title.substring(0, 42)}... (${b.team})
+                    </div>
+                `;
+            }).join("");
+
+            if (blockers.length === 0) {
+                blockersList = `<p style="text-align: center; color: #44c265; font-weight: 600; margin-top: 20px;">✅ Zero High Priority Blockers Logged inside filtered scope.</p>`;
+            }
+
+            container.innerHTML = `
+                <div>
+                    <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; margin-bottom: 6px; display: block; opacity: 0.9;">Top Operational Obstacles:</span>
+                    ${blockersList}
+                </div>
+            `;
+        }
+    }
+];
+
+function applyPPTTheme(themeName) {
+    state.pptTheme = themeName;
+    const screen = document.getElementById("ppt-screen");
+    if (!screen) return;
+
+    if (themeName === "indigo") {
+        screen.style.background = "#002050";
+    } else if (themeName === "emerald") {
+        screen.style.background = "#043818";
+    } else {
+        screen.style.background = "#5c1d04";
+    }
+}
+
+function renderPPTSlide() {
+    const slideIdx = state.pptSlideIdx;
+    const slide = PPT_SLIDES[slideIdx];
+    if (!slide) return;
+
+    document.getElementById("ppt-slide-number").innerText = `Slide ${slideIdx + 1} of ${PPT_SLIDES.length}`;
+    
+    let html = `
+        <h2 style="font-size: 22px; font-weight: 700; margin: 0; line-height: 1.2;">${slide.title}</h2>
+        <p style="font-size: 11px; opacity: 0.85; margin: 4px 0 0 0;">${slide.subtitle}</p>
+        <div id="slide-dynamic-content" style="margin-top: 12px;"></div>
+    `;
+    
+    const body = document.getElementById("ppt-slide-body");
+    body.innerHTML = html;
+    
+    slide.render(document.getElementById("slide-dynamic-content"));
+}
+
+function changeSlide(direction) {
+    let nextIdx = state.pptSlideIdx + direction;
+    if (nextIdx >= PPT_SLIDES.length) nextIdx = 0;
+    if (nextIdx < 0) nextIdx = PPT_SLIDES.length - 1;
+
+    state.pptSlideIdx = nextIdx;
+    renderPPTSlide();
+}
+
+function triggerPPTExport() {
+    showToast("PowerPoint Syncing", "Compiling XML schemas for MS Office PowerPoint Deck download... Complete.");
+}
+</script>
+
+<script>
+/* ==========================================================================
+   Canva Studio Workspace Code Logic
+   ========================================================================== */
+function updateCanvaPoster() {
+    const titleVal = document.getElementById("canva-title").value;
+    const subtextVal = document.getElementById("canva-subtext").value;
+    const bgStyle = document.getElementById("canva-bg-style").value;
+    const highlightStat = document.getElementById("canva-highlight-stat").value;
+
+    // Apply values to Canva Mock Flyer Canvas DOM
+    document.getElementById("canva-flyer-title").innerText = titleVal || "Outreach Template";
+    document.getElementById("canva-flyer-subtext").innerText = subtextVal || "";
+
+    // Set background styles dynamically based on selection
+    const canvaFrame = document.getElementById("canva-canvas-flyer");
+    if (bgStyle === "cool") {
+        canvaFrame.style.background = "linear-gradient(135deg, #146c2e, #0b57d0)";
+    } else if (bgStyle === "sunset") {
+        canvaFrame.style.background = "linear-gradient(135deg, #e52d27, #b31217)";
+    } else {
+        canvaFrame.style.background = "linear-gradient(135deg, #0f2027, #203a43, #2c5364)";
+    }
+
+    // Set statistical highlights
+    const records = getFilteredRecords();
+    let computedVal = 0;
+    let computedLabel = "";
+
+    if (highlightStat === "volume") {
+        computedVal = records.length;
+        computedLabel = "Total help desk active tasks";
+    } else if (highlightStat === "milestone") {
+        computedVal = records.filter(t => t.type === "Project").length;
+        computedLabel = "Critical organizational IT milestones active";
+    } else {
+        computedVal = ROSTER_DATA.filter(r => r.status === "Onboarding").length;
+        computedLabel = "Staged infrastructure devices & staff";
+    }
+
+    document.getElementById("canva-flyer-stat-val").innerText = computedVal;
+    document.getElementById("canva-flyer-stat-lbl").innerText = computedLabel;
+}
+
+function triggerCanvaExport() {
+    showToast("Canva Exporting", "Synthesizing High-DPI PNG asset package... Download Complete.");
+}
+</script>
+
+<script>
+/* ==========================================================================
+   Sway Interactive Newsletter SOP Outliner Code Logic
+   ========================================================================== */
+function compileSwayNewsletter() {
+    const records = getFilteredRecords();
+    const total = records.length;
+    const activeBlockers = records.filter(t => t.isBlocker).length;
+
+    // Dynamic metrics grid placeholders for the Sway preview container
+    const metricsPH = document.getElementById("sway-placeholder-metrics");
+    if (metricsPH) {
+        metricsPH.innerHTML = `
+            <div style="background: rgba(0,0,0,0.04); padding: 6px; border-radius: 4px; text-align: center;">
+                <span style="font-weight: 700; font-size: 14px; display:block;">${total}</span>
+                <span style="font-size: 8px; text-transform: uppercase;">Active Tickets</span>
+            </div>
+            <div style="background: rgba(0,0,0,0.04); padding: 6px; border-radius: 4px; text-align: center;">
+                <span style="font-weight: 700; font-size: 14px; display:block; color: #b3261e;">${activeBlockers}</span>
+                <span style="font-size: 8px; text-transform: uppercase;">Hard Blocks</span>
+            </div>
+        `;
+    }
+
+    const blockerPH = document.getElementById("sway-placeholder-blocker");
+    if (blockerPH) {
+        if (activeBlockers > 0) {
+            blockerPH.innerText = `🛑 Critical Notice: Our sub-teams are actively resolving ${activeBlockers} unapproved bottlenecks across South Side clinics.`;
+        } else {
+            blockerPH.innerText = `✅ All baseline milestones remain within compliant scheduling parameters.`;
+        }
+    }
+}
+
+function copySwaySOPMarkup() {
+    const records = getFilteredRecords();
+    const total = records.length;
+    const activeBlockers = records.filter(t => t.isBlocker).length;
+    const activeTechDebts = records.filter(t => t.techDebt).length;
+
+    const swayOutlineMarkdown = `
+# SSHCO IT Health Status Report Newsletter Outlines
+---
+
+## SECTION 1: Performance Metric Summary
+* Total Filtered active tasks: **${total}**
+* Active Technical Debt Flags: **${activeTechDebts}**
+* Standard resolution efficiency target: **Within baseline SLA**
+
+## SECTION 2: Critical Blockers Map
+We are currently targeting **${activeBlockers}** blockers within South Side Healthy Community network operations.
+* Remediation priority: **Immediate remediation prior to standard clinic sync**
+
+## SECTION 3: HIPAA & EHR Alignment Notes
+All system logs are archived inside the SharePoint document library locally.
+    `.trim();
+
+    // Copy to clipboard utilizing safe document logic
+    const tempTextarea = document.createElement("textarea");
+    tempTextarea.value = swayOutlineMarkdown;
+    document.body.appendChild(tempTextarea);
+    tempTextarea.select();
+    try {
+        const success = document.execCommand('copy');
+        if (success) {
+            showToast("Copied!", "MS Sway Story layout copied to clipboard.");
+        } else {
+            showToast("Copy Failed", "Please manually copy the markdown.");
+        }
+    } catch (e) {
+        showToast("Copy Failed", "Error copying schema markup.");
+    }
+    document.body.removeChild(tempTextarea);
+}
+</script>
+
+<script>
+// Main Global Lifecycle hooks
+window.onload = function() {
+    updateAggregations();
+    
+    // Auto re-render canvas visualizations on resizing
+    window.addEventListener("resize", () => {
+        renderBurndownPlot();
+        renderChannelDistributionPlot();
+    });
+
+    startSimulatedLoopAuthors();
+}
+</script>
+
+</body>
+</html>
